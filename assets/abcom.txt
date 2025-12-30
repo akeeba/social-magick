@@ -1,0 +1,48 @@
+General Information
+================================================================================
+
+Group: 36
+Access Level: 28
+com_paddle Product: 39
+
+ARS Category (normal): 74
+ARS Category (bleeding edge): 75
+ARS Auto-description (normal): 136
+ARS Auto-description (bleeding edge): 137
+ARS Update Stream: 54
+
+DocImport Category: 28
+
+ATS Category: 1232
+ATS Fields assigned to category:
+    - [5] Joomla! version
+    - [12] PHP version
+    - [39] SocialMagick version
+    - [32] Host
+    - [33] Your Site
+ATS Category Menu Item [Hidden\Support]: 3258
+ATS Module [ats-docs]: 307
+
+Article [Software --> Other Extensions]: 1778
+Menu Item to Article [Main\Products]: 3172
+Article Header Module: 302
+
+❗ CDN path:
+❗ NORMAL Core Path: ---
+❗ NORMAL Pro Path:
+❗ Dev Core Path: ---
+❗ Dev Pro Path:
+
+❗ Compatibility [mailconnect]:
+
+Go Live Checklist
+================================================================================
+* [ ] Upload release and documentation (phing all)
+* [ ] Template: add the akeeba-mailconnect icon to the icon font
+* [ ] Compatibility: add MailConnect
+* [ ] DocImport category: Access --> Public
+* [x] ATS category: Publish
+* [x] ATS menu item: Publish
+* [ ] Paddle component product: Publish
+* [ ] Article: Publish
+* [ ] Menu Item to Article [Main\Products]: Publish

@@ -1,8 +1,7 @@
 <?php
 /**
- * PHP Exception Handler
- *
- * @copyright Copyright (c) 2018-2024 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @package   socialmagick
+ * @copyright Copyright (c)2018-2026 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  */
 

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--~
+  ~ @package   socialmagick
+  ~ @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+
 <book version="5.0" xmlns="http://docbook.org/ns/docbook">
   <info>
     <title>Akeeba SocialMagick User's Guide</title>

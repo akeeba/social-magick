@@ -1997,6 +1997,21 @@ php_value post_max_size 10M
           the template surface so that the Extra Image's bottom right corner
           coincides with the template's bottom right corner.</para>
         </listitem>
+
+        <listitem>
+          <para><option>Detect</option>. SocialMagick uses the configured
+          <link linkend="face-detection">face detection method</link> to locate
+          faces in the Extra Image, then automatically selects a crop anchor
+          point that centres the detected faces in the composition. If no faces
+          are detected, SocialMagick falls back to the Centre Point anchor. The
+          accuracy and speed of detection depends on the method selected in the
+          component Options under the <guilabel>Face Detection</guilabel> tab.
+          See the <link linkend="face-detection">Face Detection</link> section
+          for setup instructions, and the <guilabel>Detected Face Size In The
+          OpenGraph Image</guilabel> and <guilabel>Detected Face
+          Padding</guilabel> options below to fine-tune the
+          result.</para>
+        </listitem>
       </itemizedlist>
 
       <important>
@@ -2047,6 +2062,43 @@ php_value post_max_size 10M
       <para>You can best understand these options editing the Overlay
       template, using the Lindsey (very tall) and Spiske (very wide) images in
       the Template Preview.</para>
+
+      <bridgehead>Face detection sizing options</bridgehead>
+
+      <para>When the <guilabel>Crop Anchor Point</guilabel> is set to
+      <option>Detect</option>, two additional options become available to
+      control how the detected face is framed within the composition.</para>
+
+      <para>The <guilabel>Detected Face Size In The OpenGraph Image</guilabel>
+      option specifies the target size (in pixels) you want the detected face
+      to appear in the final image. If the detected face is larger than this
+      value in the source image, SocialMagick scales the image down further
+      than the normal resize limits to make the face appear at the target size
+      (effectively zooming out). If the detected face is smaller, SocialMagick
+      adjusts the crop anchor to centre the face within a square of this
+      dimension (effectively zooming in). Setting this to zero disables
+      size-adjustment entirely, letting SocialMagick rely only on the anchor
+      detection result without any rescaling.</para>
+
+      <tip>
+        <para>When your template uses a Base Image with a cut-out where the
+        Extra Image shows through — such as the built-in Overlay template —
+        set this option to the pixel width of that cut-out for the best
+        result.</para>
+      </tip>
+
+      <para>The <guilabel>Detected Face Padding</guilabel> option adds or
+      removes pixels of breathing room around the detected face. Positive
+      values zoom out of the face, showing more of the background and
+      creating a more relaxed composition. Negative values zoom in, giving a
+      tighter, more dramatic crop. Set this to zero to disable padding
+      adjustment entirely.</para>
+
+      <tip>
+        <para>When your template uses a cut-out Base Image, a padding value of
+        approximately 25% of the cut-out width gives a balanced composition
+        that includes the hairline and shoulders of your subject.</para>
+      </tip>
 
       <bridgehead>Image effects</bridgehead>
 
@@ -2953,6 +3005,468 @@ php_value post_max_size 10M
           </listitem>
         </varlistentry>
       </variablelist>
+
+      <para xml:id="face-detection-options"><guilabel>Face Detection</guilabel></para>
+
+      <para>These options control the face detection feature used when the
+      <guilabel>Crop Anchor Point</guilabel> of an Extra Image is set to
+      <option>Detect</option>. Face detection lets SocialMagick automatically
+      crop the Extra Image so that detected faces are well-framed in the
+      OpenGraph image, without you having to pick a fixed anchor point. See
+      <link linkend="face-detection">the dedicated Face Detection
+      section</link> for a full description of the feature.</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Face Detection Method</term>
+
+          <listitem>
+            <para>Choose which algorithm SocialMagick uses to detect faces in
+            Extra Images. Three methods are available:</para>
+
+            <itemizedlist>
+              <listitem>
+                <para><option>Pure PHP</option>. A built-in, pure PHP
+                implementation of the Viola-Jones cascade classifier algorithm.
+                It requires no external services or credentials, has no running
+                cost, and works on every server without additional
+                configuration. It is the least accurate of the three methods
+                and can be slow on underpowered hosting.</para>
+              </listitem>
+
+              <listitem>
+                <para><option>Google Cloud Vision API</option>. Sends each
+                Extra Image to Google's Cloud Vision service for face
+                detection. Considerably more accurate than the Pure PHP method
+                and generally faster. Requires a Google Cloud account and a
+                valid API key with the Cloud Vision API enabled. Google Cloud
+                Vision charges per image analysed; review Google's current
+                pricing before enabling this option.</para>
+              </listitem>
+
+              <listitem>
+                <para><option>AWS Rekognition</option>. Sends each Extra Image
+                to Amazon Web Services' Rekognition service. Accurate and fast,
+                similar to Google Cloud Vision. Requires an AWS account, an
+                IAM user with <code>rekognition:DetectFaces</code> permission,
+                and the Access Key, Secret Key, and Region entered below. AWS
+                Rekognition charges per image analysed; review AWS's current
+                pricing before enabling this option.</para>
+              </listitem>
+            </itemizedlist>
+
+            <para>We recommend starting with <option>Pure PHP</option>. If the
+            results are unsatisfactory for your content (for example, faces in
+            angled portraits or lower-resolution images are missed), consider
+            one of the cloud provider options.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Google API Key</term>
+
+          <listitem>
+            <para>Your API key for the Google Cloud Vision API. Only visible
+            when <guilabel>Face Detection Method</guilabel> is
+            <option>Google Cloud Vision API</option>. Create and manage keys in
+            the <link xlink:href="https://console.cloud.google.com/apis/credentials"
+            xmlns:xlink="http://www.w3.org/1999/xlink">Google Cloud
+            Console</link>; the key must have the Cloud Vision API
+            enabled.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>AWS Access Key</term>
+
+          <listitem>
+            <para>Your AWS access key ID. Only visible when
+            <guilabel>Face Detection Method</guilabel> is <option>AWS
+            Rekognition</option>. Create IAM credentials with the
+            <code>rekognition:DetectFaces</code> permission in the AWS IAM
+            console.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>AWS Secret Key</term>
+
+          <listitem>
+            <para>The AWS secret access key corresponding to the Access Key ID
+            above.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>AWS Region</term>
+
+          <listitem>
+            <para>The AWS region where Rekognition requests will be sent.
+            Choose the region geographically closest to your web server for
+            the best latency.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <para><guilabel>Auto-Image</guilabel></para>
+
+      <para>The Auto-Image feature allows SocialMagick to automatically
+      generate an image and assign it to an article's Intro Image and/or Full
+      Text Image when you save an article that does not already have one. This
+      gives every article a visually consistent image without requiring you to
+      manually create one for each article you write. See <link
+      linkend="auto-image">the dedicated Auto-Image section</link> for a full
+      description.</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Image Save Location</term>
+
+          <listitem>
+            <para>Choose the Joomla Media Manager filesystem adapter where
+            automatically generated article images will be saved. The default,
+            <option>Local - images</option>, places files in your site's
+            <filename>images</filename> directory. You can see available
+            adapters in Joomla's Media Manager; each configured filesystem
+            plugin exposes one or more adapters.</para>
+
+            <tip>
+              <para>Use the default <option>Local - images</option> adapter
+              unless you have a specific reason to do otherwise. Only images
+              stored locally on the web server can later be used as an Extra
+              Image source in SocialMagick templates.</para>
+            </tip>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Image Save Subdirectory</term>
+
+          <listitem>
+            <para>The subdirectory within the Image Save Location where
+            automatically generated images are stored. Defaults to
+            <filename>socialmagick</filename>, producing a path of
+            <filename>images/socialmagick</filename> when using the default
+            adapter. SocialMagick creates the directory automatically if it
+            does not exist.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Auto-Image</term>
+
+          <listitem>
+            <para>Controls which article image field(s) SocialMagick should
+            populate automatically.</para>
+
+            <itemizedlist>
+              <listitem>
+                <para><option>Never</option>. Auto-Image is disabled. No
+                images are generated automatically when articles are saved.
+                This is the default.</para>
+              </listitem>
+
+              <listitem>
+                <para><option>Intro Image Only</option>. Generates and assigns
+                an image to the <guilabel>Intro Image</guilabel> field when it
+                is empty. The Full Text Image field is not affected.</para>
+              </listitem>
+
+              <listitem>
+                <para><option>Full Text Image Only</option>. Generates and
+                assigns an image to the <guilabel>Full Text Image</guilabel>
+                field when it is empty. The Intro Image field is not
+                affected.</para>
+              </listitem>
+
+              <listitem>
+                <para><option>Intro And/Or Full Text Image</option>. Generates
+                and assigns an image to each of the Intro Image and Full Text
+                Image fields independently, wherever they are empty. If you
+                have already provided an Intro Image but not a Full Text Image,
+                only the Full Text Image is generated.</para>
+              </listitem>
+            </itemizedlist>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Default Auto-Image Template</term>
+
+          <listitem>
+            <para>The SocialMagick template used when generating article
+            images automatically. This setting can be overridden at the
+            category and article level. The generated image uses the article
+            title as its text overlay.</para>
+
+            <important>
+              <para>Choose a template that does <emphasis role="bold">not</emphasis>
+              use the article's Intro Image or Full Text Image as its Extra
+              Image source. Auto-Image runs at article-save time, before those
+              fields have been set, so a template relying on them would produce
+              an image with no Extra Image — which is almost certainly not what
+              you want. A solid-colour card with only the title overlay, or a
+              template using a static Extra Image, is the most suitable
+              choice.</para>
+            </important>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+
+    <section xml:id="face-detection">
+      <title>Face detection</title>
+
+      <para>Face detection is an optional feature that improves the automatic
+      cropping of Extra Images when a photo contains people. Instead of always
+      cropping to a fixed anchor point (such as the centre of the image),
+      SocialMagick can detect where faces appear in the photo and crop around
+      them, keeping the people in the frame even when your image dimensions
+      differ considerably from the source photo's aspect ratio.</para>
+
+      <para>Face detection is only triggered when all of the following
+      conditions are met:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>The template's <guilabel>Crop Anchor Point</guilabel> is set to
+          <option>Detect</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>An Extra Image is available for the current page (the Extra
+          Image source is not None, or is set to a valid static image).</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>If face detection is enabled but no faces are found in the image,
+      SocialMagick falls back to cropping using the Centre Point anchor.
+      Similarly, if the configured cloud service returns an error or is
+      unreachable, SocialMagick falls back gracefully rather than failing to
+      generate the image.</para>
+
+      <note>
+        <para>The result of face detection is cached along with the generated
+        OpenGraph image. Detection only runs again when the cached image is
+        invalidated (for example, because the Extra Image, template, or text
+        has changed). This means that even when using a cloud provider, you
+        will not be charged for every page view — only for the page loads that
+        actually regenerate the image.</para>
+      </note>
+
+      <para>The three available detection methods, and their trade-offs, are
+      as follows.</para>
+
+      <bridgehead>Pure PHP (Viola-Jones)</bridgehead>
+
+      <para>This is the default method. SocialMagick ships with a pure PHP
+      implementation of the <link
+      xlink:href="https://en.wikipedia.org/wiki/Viola%E2%80%93Jones_object_detection_framework"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Viola-Jones object detection
+      framework</link> trained on frontal faces. It runs entirely on your
+      server using PHP, requires no external accounts, credentials, or network
+      requests, and has no running cost beyond the CPU time consumed.</para>
+
+      <para>The trade-off is accuracy. The Viola-Jones classifier is one of
+      the older face detection algorithms. It works reliably for well-lit,
+      roughly frontal portraits but struggles with faces at a significant
+      angle, partly occluded faces, very small faces relative to the image
+      size, and lower-resolution images. For many typical site use-cases —
+      staff photos, product portraits, event photography — Pure PHP is
+      entirely sufficient.</para>
+
+      <para>No additional configuration is required for this method.</para>
+
+      <bridgehead>Google Cloud Vision API</bridgehead>
+
+      <para>When <option>Google Cloud Vision API</option> is selected,
+      SocialMagick sends the Extra Image to the Google Cloud Vision service
+      and uses the returned face bounding boxes to determine the crop anchor
+      point. Google's model is considerably more accurate than the Viola-Jones
+      classifier; it handles angled faces, partial occlusion, and a wide range
+      of photographic conditions robustly.</para>
+
+      <para>To use this method you need:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>A Google Cloud account with billing enabled.</para>
+        </listitem>
+
+        <listitem>
+          <para>The Cloud Vision API enabled for your project.</para>
+        </listitem>
+
+        <listitem>
+          <para>An API key (or a service account key) with access to the Cloud
+          Vision API. Create and manage keys in the
+          <link xlink:href="https://console.cloud.google.com/apis/credentials"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Google Cloud
+          Console</link>.</para>
+        </listitem>
+      </orderedlist>
+
+      <para>Enter the API key in the <guilabel>Google API Key</guilabel> field
+      in the component Options under the <guilabel>Face Detection</guilabel>
+      tab.</para>
+
+      <warning>
+        <para>Google Cloud Vision charges per image analysed. Because face
+        detection results are cached, charges accrue only when images are
+        regenerated, not on every page view. Consult the <link
+        xlink:href="https://cloud.google.com/vision/pricing"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Google Cloud Vision pricing
+        page</link> for current rates before enabling this method.</para>
+      </warning>
+
+      <bridgehead>AWS Rekognition</bridgehead>
+
+      <para>When <option>AWS Rekognition</option> is selected, SocialMagick
+      sends the Extra Image to Amazon's Rekognition service. Like Google Cloud
+      Vision, Rekognition is a highly accurate deep-learning based face
+      detector that handles challenging photographic conditions well.</para>
+
+      <para>To use this method you need:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>An Amazon Web Services account with billing enabled.</para>
+        </listitem>
+
+        <listitem>
+          <para>An IAM user (or role) with the
+          <code>rekognition:DetectFaces</code> permission. The user does not
+          need any other AWS permissions.</para>
+        </listitem>
+
+        <listitem>
+          <para>The IAM user's Access Key ID and Secret Access Key.</para>
+        </listitem>
+      </orderedlist>
+
+      <para>Enter the Access Key, Secret Key, and the AWS Region closest to
+      your web server in the component Options under the <guilabel>Face
+      Detection</guilabel> tab.</para>
+
+      <warning>
+        <para>AWS Rekognition charges per image analysed. Check the <link
+        xlink:href="https://aws.amazon.com/rekognition/pricing/"
+        xmlns:xlink="http://www.w3.org/1999/xlink">AWS Rekognition pricing
+        page</link> for current rates before enabling this method.</para>
+      </warning>
+    </section>
+
+    <section xml:id="auto-image">
+      <title>Auto-Image generation</title>
+
+      <para>The Auto-Image feature automatically generates an article image
+      using a SocialMagick template and saves it directly into the article's
+      <guilabel>Intro Image</guilabel> and/or <guilabel>Full Text
+      Image</guilabel> field when you save the article. This is useful when
+      you want every article to have a visually consistent, branded image even
+      if you have not manually provided one.</para>
+
+      <important>
+        <para>Auto-Image generation is only available for Joomla core articles
+        through the <guilabel>SocialMagick – Articles</guilabel> integration
+        plugin. It does not apply to categories, menu items, or third-party
+        components.</para>
+
+        <para>An image is generated and assigned <emphasis
+        role="bold">only when the relevant image field is completely
+        empty</emphasis> at the time you save the article. SocialMagick will
+        never overwrite an image you have already provided.</para>
+      </important>
+
+      <bridgehead>How it works</bridgehead>
+
+      <para>When you save an article in the Joomla backend, the SocialMagick –
+      Articles plugin inspects the article's image fields. If either the Intro
+      Image or the Full Text Image field is empty (depending on your
+      <guilabel>Auto-Image</guilabel> setting), SocialMagick renders an
+      OpenGraph image using the configured Auto-Image template and the article
+      title as the overlay text, then saves the rendered image file to the
+      configured storage location and populates the empty image field with a
+      reference to that file.</para>
+
+      <para>The generated image file is a standard image (PNG, JPG, or WebP
+      depending on your <guilabel>Image Type</guilabel> setting in the Advanced
+      options) stored in the Joomla Media Manager. You can view, replace, or
+      delete it from the Media Manager at any time.</para>
+
+      <bridgehead>Choosing the right template</bridgehead>
+
+      <para>The most important thing to get right when configuring Auto-Image
+      is the choice of template. The generated article image must look good as
+      a standalone image — it will appear in article listing pages, category
+      blogs, and potentially as the Extra Image in SocialMagick's own
+      OpenGraph images.</para>
+
+      <para>For this reason, the Auto-Image template should
+      <emphasis role="bold">not</emphasis> use the article's Intro Image or
+      Full Text Image as its Extra Image source. At the moment the auto-image
+      is generated (during the article save) those fields do not yet contain a
+      value, so the template would render with no Extra Image. A solid-colour
+      card template with the title overlay, or one with a static Extra Image,
+      is the most sensible choice.</para>
+
+      <bridgehead>Enabling Auto-Image</bridgehead>
+
+      <para>To enable the Auto-Image feature:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Go to <guimenu>Components</guimenu> →
+          <guimenuitem>SocialMagick</guimenuitem> and click
+          <guibutton>Options</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Open the <guilabel>Auto-Image</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Set <guilabel>Image Save Location</guilabel> to the Media
+          Manager adapter where you want the generated files stored. Leave it
+          at the default (<option>Local - images</option>) unless you have a
+          specific reason to change it.</para>
+        </listitem>
+
+        <listitem>
+          <para>Optionally change <guilabel>Image Save Subdirectory</guilabel>
+          from the default <filename>socialmagick</filename> to a directory of
+          your choice.</para>
+        </listitem>
+
+        <listitem>
+          <para>Set <guilabel>Auto-Image</guilabel> to the image field(s) you
+          want to populate automatically: <option>Intro Image Only</option>,
+          <option>Full Text Image Only</option>, or <option>Intro And/Or Full
+          Text Image</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Set <guilabel>Default Auto-Image Template</guilabel> to the
+          template you want to use. Remember: choose a template that does not
+          depend on the article's own images.</para>
+        </listitem>
+
+        <listitem>
+          <para>Save the Options.</para>
+        </listitem>
+      </orderedlist>
+
+      <para>From now on, every time you save an article in the backend with an
+      empty Intro Image or Full Text Image (depending on your setting),
+      SocialMagick will generate and assign an image automatically.</para>
+
+      <tip>
+        <para>You can override the Auto-Image setting and the Auto-Image
+        template at the category and article level using the SocialMagick
+        OpenGraph tab available in category and article edit forms. This lets
+        you use different templates for different sections of your site, or
+        disable Auto-Image entirely for specific categories or articles.</para>
+      </tip>
     </section>
 
     <section xml:id="debug-text-layout">
@@ -3610,9 +4124,49 @@ Additional .ini files parsed:      /etc/php/conf.d/99-nicholas.ini,
 
       <para>Second, as long as you publish the <guilabel>Task -
       SocialMagick</guilabel> plugin you can use Joomla's Scheduled Tasks
-      feature to create a scheduled task of the <guilabel>SocialMagick -
+      feature to create a scheduled task of the <guilabel>SocialMagick –
       Delete Obsolete Images</guilabel> type to automatically delete images
-      older than a specific amount of time, from 1 minute to 1 year.</para>
+      older than a specific amount of time, ranging from 1 minute to 1 year.
+      To set this up:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Make sure the <guilabel>Task - SocialMagick</guilabel> plugin
+          is published. Go to <guimenu>System</guimenu> →
+          <guimenuitem>Manage</guimenuitem> → <guimenuitem>Plugins</guimenuitem>
+          and search for <literal>SocialMagick</literal>. Publish the entry
+          whose type is <guilabel>Task</guilabel>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Navigate to <guimenu>System</guimenu> →
+          <guimenuitem>Manage</guimenuitem> → <guimenuitem>Scheduled
+          Tasks</guimenuitem>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click <guibutton>New</guibutton>. In the task type list, find
+          and select <guilabel>SocialMagick – Delete Obsolete
+          Images</guilabel>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Task Parameters</guilabel>, set <guilabel>Delete
+          Images Older Than</guilabel> to the minimum age an image must have
+          before it is eligible for deletion. The available options range from
+          1 minute to 1 year. The default is 1 week.</para>
+        </listitem>
+
+        <listitem>
+          <para>Configure the task schedule (how often the task runs) and any
+          other standard Joomla scheduled task options, then save the
+          task.</para>
+        </listitem>
+      </orderedlist>
+
+      <para>When the scheduled task runs it will delete all generated OpenGraph
+      image files in <filename>media/com_socialmagick/generated</filename> whose
+      file modification time is older than the configured threshold.</para>
 
       <para>That said, we recommend AGAINST deleting old OpenGraph images on a
       production site. A production site will be indexed by search engine
@@ -3631,6 +4185,118 @@ Additional .ini files parsed:      /etc/php/conf.d/99-nicholas.ini,
       device manufacturer's site would likely want to enable OpenGraph images
       for the site's products and news sections, but not its community forum,
       and downloads / resources sections.</para>
+    </section>
+
+    <section xml:id="language-overrides">
+      <title>Language overrides</title>
+
+      <para>SocialMagick's user-facing language strings — the field labels,
+      descriptions, and button text shown in article, category, and menu item
+      edit forms — are defined in the <emphasis>backend</emphasis> component's
+      language files. This is the standard Joomla pattern for extensions whose
+      configuration tabs are injected into backend edit forms.</para>
+
+      <important>
+        <para>If you create a language override for a SocialMagick string, you
+        <emphasis role="bold">must add the override in both the backend
+        (Administrator) and the frontend (Site) language override
+        lists</emphasis>. Creating only a backend override will leave the
+        frontend using the original string. Creating only a frontend override
+        will have no effect on strings loaded during backend editing sessions.
+        You need both for the override to take effect in all contexts.</para>
+      </important>
+
+      <para>To create a language override in Joomla:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Go to your site's backend and navigate to
+          <guimenu>System</guimenu> → <guimenuitem>Manage</guimenuitem> →
+          <guimenuitem>Language Overrides</guimenuitem>.</para>
+        </listitem>
+
+        <listitem>
+          <para>In the <guilabel>Select Language and Client</guilabel>
+          drop-down, choose your language and the
+          <option>Administrator</option> client. Click
+          <guibutton>New</guibutton>, enter the language constant (key) and
+          your replacement text, and save.</para>
+        </listitem>
+
+        <listitem>
+          <para>Change the drop-down to the same language but with the
+          <option>Site</option> client. Create the same override again with
+          the identical key and replacement text, and save.</para>
+        </listitem>
+      </orderedlist>
+
+      <para>The language string constants used by SocialMagick follow a
+      predictable naming convention based on the extension they belong
+      to:</para>
+
+      <variablelist>
+        <varlistentry>
+          <term><code>COM_SOCIALMAGICK_</code></term>
+
+          <listitem>
+            <para>Strings from the backend component. These include the
+            component Options labels, the Templates manager interface, and all
+            OpenGraph tab field labels and descriptions injected into article,
+            category, and menu item edit forms.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term><code>PLG_SYSTEM_SOCIALMAGICK_</code></term>
+
+          <listitem>
+            <para>Strings from the system plugin, including the Frontend
+            Preview button label and the OpenGraph preview modal.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term><code>PLG_SOCIALMAGICK_ARTICLES_</code></term>
+
+          <listitem>
+            <para>Strings from the SocialMagick – Articles integration
+            plugin.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term><code>PLG_SOCIALMAGICK_CATEGORIES_</code></term>
+
+          <listitem>
+            <para>Strings from the SocialMagick – Categories integration
+            plugin.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term><code>PLG_SOCIALMAGICK_MENUS_</code></term>
+
+          <listitem>
+            <para>Strings from the SocialMagick – Menus integration
+            plugin.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term><code>PLG_TASK_SOCIALMAGICK_</code></term>
+
+          <listitem>
+            <para>Strings from the scheduled task plugin.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <tip>
+        <para>You can search for all strings belonging to an extension by
+        entering its prefix (e.g. <literal>COM_SOCIALMAGICK_</literal>) in the
+        Search field of the Language Overrides list page. This shows you every
+        constant that is available to override for that extension.</para>
+      </tip>
     </section>
   </chapter>
 

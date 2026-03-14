@@ -2,9 +2,6 @@
 
 Automatically generate OpenGraph data and images for Joomla! content.
 
-> [!WARNING]  
-> 🚧 **Work In Progress** 🚧 This project was recently transferred from Lucid Fox to Akeeba Ltd. We are actively reworking it. 
-
 ## What is this
 
 This plugin allows you to automatically generate OpenGraph images for your site's pages, superimposing text and graphics over an image or a solid colour background. OpenGraph images are used by social media sites when sharing a URL to any of your site's pages on them.
@@ -46,5 +43,3 @@ This is meant as a quick brain-dump. Things here may or may not be implemented a
 * [ ] Document that SVGs are only supported using ImageMagick.
 * [ ] Document image colorisation: underlay and desaturate the Extra Image, apply a semi-transparent Background Color.
 * [ ] Document that the lang strings are in the backend, but the overrides must be set for BOTH backend AND frontend
-* [ ] Extra image crop focus: face [gh-10]
-* [ ] Auto-generating article intro and/or full text images [gh-6] (Check that the cache ID / sum matches the one used for the current intro image; we may have to store extra info in the article.)

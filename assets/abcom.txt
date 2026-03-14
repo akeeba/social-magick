@@ -33,13 +33,13 @@ Article Header Module: 302
 ❗ Dev Core Path: ---
 ❗ Dev Pro Path:
 
-❗ Compatibility [mailconnect]:
+❗ Compatibility [socialmagick]:
 
 Go Live Checklist
 ================================================================================
 * [ ] Upload release and documentation (phing all)
-* [ ] Template: add the akeeba-mailconnect icon to the icon font
-* [ ] Compatibility: add MailConnect
+* [x] Template: add the akeeba-socialmagick icon to the icon font
+* [x] Compatibility: add SocialMagick
 * [ ] DocImport category: Access --> Public
 * [x] ATS category: Publish
 * [x] ATS menu item: Publish

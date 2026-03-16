@@ -12,7 +12,7 @@
     <author>Akeeba Ltd</author>
     <authorEmail>no-reply@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>
-    <copyright>Copyright (c)2025 Akeeba Ltd</copyright>
+    <copyright>Copyright (c)2025-2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
     <license>GPL-3.0-or-later</license>
     <description>PLG_TASK_SOCIALMAGICK_XML_DESC</description>
     <namespace path="src">Akeeba\Plugin\Task\SocialMagick</namespace>

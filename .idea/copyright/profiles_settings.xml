@@ -1,5 +1,8 @@
 <component name="CopyrightManager">
   <settings default="Akeeba">
+    <module2copyright>
+      <element module="Copyright" copyright="Akeeba" />
+    </module2copyright>
     <LanguageOptions name="__TEMPLATE__">
       <option name="separateBefore" value="true" />
       <option name="lenBefore" value="2" />

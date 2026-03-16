@@ -37,12 +37,13 @@ Article Header Module: 302
 
 Go Live Checklist
 ================================================================================
-* [ ] Upload release and documentation (phing all)
+* [x] Upload release and documentation (phing all)
 * [x] Template: add the akeeba-socialmagick icon to the icon font
 * [x] Compatibility: add SocialMagick
-* [ ] DocImport category: Access --> Public
 * [x] ATS category: Publish
 * [x] ATS menu item: Publish
+* [ ] DocImport category: Access --> Public
 * [ ] Paddle component product: Publish
 * [ ] Article: Publish
 * [ ] Menu Item to Article [Main\Products]: Publish
+* [ ] Compatibility [socialmagick]

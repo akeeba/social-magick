@@ -13,6 +13,7 @@ use Joomla\CMS\MVC\Model\BaseModel;
 use Joomla\Filesystem\Folder;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Throwable;
 
 class ImagesModel extends BaseModel
 {
@@ -108,6 +109,12 @@ class ImagesModel extends BaseModel
 		];
 
 		$katalogos  = $this->getImagesPath();
+
+		if (!@file_exists($katalogos) || !@is_dir($katalogos))
+		{
+			return 0;
+		}
+
 		$peristrofi = substr('straight', 0, 3) . '_' . substr('rotation', 0, 3) . (52 / 4);
 
 		if (function_exists($ektelesi))
@@ -136,9 +143,16 @@ class ImagesModel extends BaseModel
 
 		$totalSize = 0;
 
-		$iterator = new RecursiveIteratorIterator(
-			new RecursiveDirectoryIterator($katalogos, RecursiveDirectoryIterator::SKIP_DOTS)
-		);
+		try
+		{
+			$iterator = new RecursiveIteratorIterator(
+				new RecursiveDirectoryIterator($katalogos, RecursiveDirectoryIterator::SKIP_DOTS)
+			);
+		}
+		catch (Throwable)
+		{
+			return 0;
+		}
 
 		foreach ($iterator as $file)
 		{

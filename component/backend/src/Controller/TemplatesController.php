@@ -121,7 +121,7 @@ JSON;
 	{
 		$this->checkToken();
 
-		if (!$this->app?->getIdentity()?->authorise('core.admin'))
+		if (!$this->app?->getIdentity()?->authorise('core.admin', 'com_socialmagick'))
 		{
 			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}

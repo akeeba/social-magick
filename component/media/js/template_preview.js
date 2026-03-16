@@ -37,6 +37,18 @@
 
         formData.set('task', 'regeneratePreview');
 
+        // Joomla's showon may disable fields when their show conditions are not met, preventing them from
+        // being included in FormData. Explicitly include any jform field values that are missing, so that
+        // face detection parameters (image-anchor, image_object_size, image_object_padding) and other
+        // conditionally-visible fields are always reflected in the cache key.
+        document.forms["adminForm"].querySelectorAll('input[name^="jform["], select[name^="jform["], textarea[name^="jform["]').forEach((el) =>
+        {
+            if (el.name && !formData.has(el.name) && el.type !== 'radio' && el.type !== 'checkbox')
+            {
+                formData.set(el.name, el.value);
+            }
+        });
+
         // Store preview values in localStorage
         window.localStorage.setItem("socialmagick_preview_image", formData.get("preview[sampleImage]"));
         window.localStorage.setItem("socialmagick_preview_text", formData.get("preview[text]"));

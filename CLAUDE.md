@@ -17,7 +17,7 @@ The project uses **Phing** (PHP-based build tool). The build depends on shared b
 - Build properties are in `build/build.properties`
 - Release artifacts go to `release/`
 
-There is no automated test suite, linter, or CI pipeline configured.
+There is a PHPUnit test suite in `tests/`. PHPUnit must be installed globally via Composer (`composer global require phpunit/phpunit`) and the user-level Composer `bin` directory (`~/.config/composer/vendor/bin`) must be in `$PATH`. Run tests with `phpunit` or `~/.config/composer/vendor/bin/phpunit` from the project root. There is no linter or CI pipeline configured.
 
 ## Architecture
 

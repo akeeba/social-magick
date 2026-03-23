@@ -41,5 +41,6 @@
 # Generated images
 /component/media/generated/**
 
-### Junk
+### Junk and temporary
 /documentation/*~
+/.phpunit.result.cache

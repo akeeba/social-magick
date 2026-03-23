@@ -3,14 +3,14 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
       <sourceFolder url="file://$MODULE_DIR$/component/backend/src" isTestSource="false" packagePrefix="Akeeba\Component\SocialMagick\Administrator\" />
-      <sourceFolder url="file://$MODULE_DIR$/plugins/socialmagick/articles/src" isTestSource="false" packagePrefix="Akeeba\Plugin\SocialMagick\Articles\" />
-      <sourceFolder url="file://$MODULE_DIR$/plugins/socialmagick/categories/src" isTestSource="false" packagePrefix="Akeeba\Plugin\SocialMagick\Categories\" />
-      <sourceFolder url="file://$MODULE_DIR$/plugins/socialmagick/menus/src" isTestSource="false" packagePrefix="Akeeba\Plugin\SocialMagick\Menus\" />
-      <sourceFolder url="file://$MODULE_DIR$/plugins/system/socialmagick/src" isTestSource="false" packagePrefix="Akeeba\Plugin\System\SocialMagick\" />
-      <sourceFolder url="file://$MODULE_DIR$/plugins/task/socialmagick/src" isTestSource="false" packagePrefix="Akeeba\Plugin\Task\SocialMagick\" />
+      <sourceFolder url="file://$MODULE_DIR$/tests" isTestSource="true" packagePrefix="Akeeba\SocialMagickTests\" />
       <excludeFolder url="file://$MODULE_DIR$/release" />
       <excludeFolder url="file://$MODULE_DIR$/update" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/composer" />
+      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/registry" />
+      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/string" />
+      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/utilities" />
+      <excludeFolder url="file://$MODULE_DIR$/vendor/symfony/deprecation-contracts" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

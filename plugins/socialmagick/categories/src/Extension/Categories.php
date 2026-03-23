@@ -19,6 +19,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemDescrip
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemImageEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemParametersEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemTitleEvent;
+use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\OGOptionsPrefix;
 use Joomla\CMS\Menu\MenuItem;
 use Joomla\Input\Input;
 use function defined;
@@ -162,6 +163,67 @@ final class Categories extends AbstractPlugin
 		}
 
 		$event->addResult($this->getCategoryParameters($categoryId));
+	}
+
+	/**
+	 * Determines the prefix for Open Graph options based on the current view context and menu state.
+	 *
+	 * @param   OGOptionsPrefix  $event  The event received during menu item processing.
+	 *
+	 * @return  void  Returns the prefix using the event's `addResult()` method.
+	 */
+	public function onSocialMagickGetOGOptionsPrefix(OGOptionsPrefix $event): void
+	{
+		$result = $this->arguments['result'] ?? null;
+
+		// First come, first served approach. This is strictly not necessary. It acts as a fail-safe.
+		if (is_array($result) && !empty($result))
+		{
+			return;
+		}
+
+		// Get the active menu item and the application input from the event
+		try
+		{
+			$activeMenuItem = $event->getContext();
+			$input          = $event->getInput();
+		}
+		catch (\Throwable)
+		{
+			return;
+		}
+
+		$menuOption    = $activeMenuItem?->query['option'] ?? '';
+		$currentOption = $input?->getCmd('option', $menuOption) ?? $menuOption;
+		$menuView      = $activeMenuItem?->query['view'] ?? '';
+		$currentView   = $input?->getCmd('view', $menuView) ?? $menuView;
+
+		if ($currentOption !== 'com_content')
+		{
+			return;
+		}
+
+		if (in_array($currentView, ['category', 'categories'], true))
+		{
+			// Viewing a category
+			$event->addResult('category_');
+			$event->stopPropagation();
+
+			/** @noinspection PhpUnnecessaryStopStatementInspection */
+			return;
+		}
+
+		if ($currentView === 'article' && in_array($menuView, ['category', 'categories'], true))
+		{
+			// Viewing an article while the closest menu item is a category item
+			$event->addResult('article_');
+			$event->stopPropagation();
+
+			/** @noinspection PhpUnnecessaryStopStatementInspection */
+			return;
+		}
+
+		// Fall-through: no-op.
 	}
 
 	/**

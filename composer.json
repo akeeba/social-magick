@@ -28,5 +28,18 @@
 		"platform": {
 			"php": "8.1.999"
 		}
+	},
+	"autoload": {
+		"psr-4": {
+			"Akeeba\\Component\\SocialMagick\\Administrator\\": "component/backend/src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Akeeba\\SocialMagickTests\\": "tests/"
+		}
+	},
+	"require-dev": {
+		"joomla/registry": "^3.0"
 	}
 }

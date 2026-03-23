@@ -9,7 +9,6 @@ namespace Akeeba\Component\SocialMagick\Administrator\Library\Plugin;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGenerator;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\FormDataKeyEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\FormInjectedEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemDescriptionEvent;
@@ -17,6 +16,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemImageEv
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemParametersEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemTitleEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\MenuItemFormEvent;
+use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\OGOptionsPrefix;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -90,13 +90,14 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 	public static function getSubscribedEvents(): array
 	{
 		return [
-			'onSocialMagickMenuItemForm'    => 'onSocialMagickMenuItemForm',
-			'onSocialMagickFormInjected'    => 'onSocialMagickFormInjected',
-			'onSocialMagickFormDataKey'     => 'onSocialMagickFormDataKey',
-			'onSocialMagickItemParameters'  => 'onSocialMagickItemParameters',
-			'onSocialMagickItemImage'       => 'onSocialMagickItemImage',
-			'onSocialMagickItemTitle'       => 'onSocialMagickItemTitle',
-			'onSocialMagickItemDescription' => 'onSocialMagickItemDescription',
+			'onSocialMagickMenuItemForm'       => 'onSocialMagickMenuItemForm',
+			'onSocialMagickFormInjected'       => 'onSocialMagickFormInjected',
+			'onSocialMagickFormDataKey'        => 'onSocialMagickFormDataKey',
+			'onSocialMagickItemParameters'     => 'onSocialMagickItemParameters',
+			'onSocialMagickItemImage'          => 'onSocialMagickItemImage',
+			'onSocialMagickItemTitle'          => 'onSocialMagickItemTitle',
+			'onSocialMagickItemDescription'    => 'onSocialMagickItemDescription',
+			'onSocialMagickGetOGOptionsPrefix' => 'onSocialMagickGetOGOptionsPrefix',
 		];
 	}
 
@@ -255,6 +256,18 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 		}
 
 		$event->addResult($this->itemDataKey);
+	}
+
+	/**
+	 * Determines the prefix for Open Graph options based on the current view context and menu state.
+	 *
+	 * @param   OGOptionsPrefix  $event  The event received during menu item processing.
+	 *
+	 * @return  void  Returns the prefix using the event's `addResult()` method.
+	 */
+	public function onSocialMagickGetOGOptionsPrefix(OGOptionsPrefix $event): void
+	{
+		// The default is a no-op.
 	}
 
 	/**

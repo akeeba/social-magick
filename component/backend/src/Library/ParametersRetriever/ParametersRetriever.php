@@ -39,7 +39,7 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	use CategoryRetrievalTrait;
 
 	/**
-	 * Cached parameters per menu item
+	 * Cached parameters per menu item, keyed by "<id>:<prefix>" strings.
 	 *
 	 * @var   array[]
 	 * @since 1.0.0
@@ -141,8 +141,35 @@ final class ParametersRetriever implements DatabaseAwareInterface
 			$params = $this->inheritanceAwareMerge($params, $result);
 		}
 
-		// Apply menu item overrides
-		$params = $this->inheritanceAwareMerge($params, $this->getMenuParameters($activeMenuItem));
+		// Determine which namespace prefix the active menu item's params use
+		$menuOption    = $activeMenuItem?->query['option'] ?? '';
+		$currentOption = $input?->getCmd('option', $menuOption) ?? $menuOption;
+		$menuView      = $activeMenuItem?->query['view'] ?? '';
+		$currentView   = $input?->getCmd('view', $menuView) ?? $menuView;
+
+		if ($currentOption === 'com_content')
+		{
+			if (in_array($currentView, ['category', 'categories'], true))
+			{
+				$menuParamPrefix = 'category_';
+			}
+			elseif ($currentView === 'article' && in_array($menuView, ['category', 'categories'], true))
+			{
+				// Viewing an article while the closest menu item is a category item
+				$menuParamPrefix = 'article_';
+			}
+			else
+			{
+				$menuParamPrefix = '';
+			}
+		}
+		else
+		{
+			$menuParamPrefix = '';
+		}
+
+		// Apply menu item overrides (uses the correct prefix)
+		$params = $this->inheritanceAwareMerge($params, $this->getMenuParameters($activeMenuItem, $menuParamPrefix));
 
 		/**
 		 * Get the effective template ID.
@@ -229,13 +256,14 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	 * last thing is to hard-code the behavior in this method.
 	 *
 	 * @param   MenuItem|null  $menuItem  The menu item object, if available.
+	 * @param   string         $prefix    The field prefix used in the menu item form (e.g. 'category_', 'article_', '').
 	 *
 	 * @return  array
 	 *
 	 * @throws  Exception
 	 * @since   1.0.0
 	 */
-	private function getMenuParameters(?MenuItem $menuItem = null): array
+	private function getMenuParameters(?MenuItem $menuItem = null, string $prefix = ''): array
 	{
 		// This only applies if plg_socialmagick_menus is enabled.
 		if (!PluginHelper::isEnabled('socialmagick', 'menus'))
@@ -244,12 +272,13 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		}
 
 		// The effective menu item ID.
-		$id = $menuItem?->id ?? 0;
+		$id       = $menuItem?->id ?? 0;
+		$cacheKey = "{$id}:{$prefix}";
 
 		// Return cached results quickly
-		if (isset($this->menuParameters[$id]))
+		if (isset($this->menuParameters[$cacheKey]))
 		{
-			return $this->menuParameters[$id];
+			return $this->menuParameters[$cacheKey];
 		}
 
 		// If there is no menu item, or it's the wrong one, retrieve it from Joomla.
@@ -262,10 +291,10 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		if (empty($menuItem) || ($menuItem->id != ($id)))
 		{
 			// This trick allows us to copy an array without creating a reference to the original.
-			return $this->menuParameters[$id] = [];
+			return $this->menuParameters[$cacheKey] = [];
 		}
 
-		return $this->menuParameters[$id] = $this->getParamsFromRegistry($menuItem->getParams());
+		return $this->menuParameters[$cacheKey] = $this->getParamsFromRegistry($menuItem->getParams(), 'socialmagick.' . $prefix);
 	}
 
 	/**

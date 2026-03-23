@@ -13,6 +13,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGene
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemImageEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemParametersEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemTitleEvent;
+use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\OGOptionsPrefix;
 use Exception;
 use Joomla\Application\ApplicationInterface;
 use Joomla\CMS\Application\CMSApplication;
@@ -142,31 +143,14 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		}
 
 		// Determine which namespace prefix the active menu item's params use
-		$menuOption    = $activeMenuItem?->query['option'] ?? '';
-		$currentOption = $input?->getCmd('option', $menuOption) ?? $menuOption;
-		$menuView      = $activeMenuItem?->query['view'] ?? '';
-		$currentView   = $input?->getCmd('view', $menuView) ?? $menuView;
-
-		if ($currentOption === 'com_content')
-		{
-			if (in_array($currentView, ['category', 'categories'], true))
-			{
-				$menuParamPrefix = 'category_';
-			}
-			elseif ($currentView === 'article' && in_array($menuView, ['category', 'categories'], true))
-			{
-				// Viewing an article while the closest menu item is a category item
-				$menuParamPrefix = 'article_';
-			}
-			else
-			{
-				$menuParamPrefix = '';
-			}
-		}
-		else
-		{
-			$menuParamPrefix = '';
-		}
+		$event           = new OGOptionsPrefix(
+			arguments: [
+				'context' => $activeMenuItem,
+				'input'   => $input,
+			]
+		);
+		$results         = $this->application->getDispatcher()->dispatch($event->getName(), $event)['result'] ?: [];
+		$menuParamPrefix = array_reduce($results, fn($carry, $item) => $carry ?: $item, null) ?? '';
 
 		// Apply menu item overrides (uses the correct prefix)
 		$params = $this->inheritanceAwareMerge($params, $this->getMenuParameters($activeMenuItem, $menuParamPrefix));
@@ -256,7 +240,8 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	 * last thing is to hard-code the behavior in this method.
 	 *
 	 * @param   MenuItem|null  $menuItem  The menu item object, if available.
-	 * @param   string         $prefix    The field prefix used in the menu item form (e.g. 'category_', 'article_', '').
+	 * @param   string         $prefix    The field prefix used in the menu item form (e.g. 'category_', 'article_',
+	 *                                    '').
 	 *
 	 * @return  array
 	 *
@@ -394,7 +379,7 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		// Get the content item image
 		PluginHelper::importPlugin('socialmagick');
 
-		$event   = new ItemImageEvent(arguments: [
+		$event = new ItemImageEvent(arguments: [
 			'params'   => $params,
 			'menuitem' => $activeMenuItem,
 			'input'    => $input,

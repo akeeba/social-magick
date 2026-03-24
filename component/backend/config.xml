@@ -38,6 +38,18 @@
               label="COM_SOCIALMAGICK_CONFIG_FIELDSET_OGTAGS_LABEL"
     >
         <field
+                name="og_force"
+                type="radio"
+                layout="joomla.form.field.radio.switcher"
+                label="COM_SOCIALMAGICK_CONFIG_OG_FORCE_LABEL"
+                description="COM_SOCIALMAGICK_CONFIG_OG_FORCE_DESC"
+                default="0"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field
                 name="add_og_declaration"
                 type="radio"
                 layout="joomla.form.field.radio.switcher"

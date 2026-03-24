@@ -27,6 +27,7 @@ trait ParamsFromRegistryTrait
 		'use_title'             => '1',
 		'image_source'          => '',
 		'image_field'           => '',
+		'og_force'              => '-1',
 		'override_og'           => '0',
 		'og_title'              => '-1',
 		'og_title_custom'       => '',

@@ -109,13 +109,13 @@ final class OGTagsHelper
 	 * @return  void
 	 * @since   3.0.0
 	 */
-	private function conditionallyApplyMeta(string $name, $value, string $attribute = 'property'): void
+	private function conditionallyApplyMeta(string $name, $value, string $attribute = 'property', bool $force = false): void
 	{
 		/** @var HtmlDocument $doc */
 		$doc      = $this->application->getDocument();
 		$existing = $doc->getMetaData($name, $attribute);
 
-		if (!empty($existing))
+		if (!$force && !empty($existing))
 		{
 			return;
 		}
@@ -140,11 +140,11 @@ final class OGTagsHelper
 				break;
 
 			case 1:
-				$this->conditionallyApplyMeta('og:title', $this->application->getDocument()->getTitle());
+				$this->conditionallyApplyMeta('og:title', $this->application->getDocument()->getTitle(), force: (bool) $params['og_force']);
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('og:title', $params['og_title_custom'] ?? $this->application->getDocument()->getTitle());
+				$this->conditionallyApplyMeta('og:title', $params['og_title_custom'] ?? $this->application->getDocument()->getTitle(), force: (bool) $params['og_force']);
 				break;
 		}
 	}
@@ -166,11 +166,11 @@ final class OGTagsHelper
 				break;
 
 			case 1:
-				$this->conditionallyApplyMeta('og:description', $this->application->getDocument()->getDescription());
+				$this->conditionallyApplyMeta('og:description', $this->application->getDocument()->getDescription(), force: (bool) $params['og_force']);
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('og:description', $params['og_description_custom'] ?? $this->application->getDocument()->getDescription());
+				$this->conditionallyApplyMeta('og:description', $params['og_description_custom'] ?? $this->application->getDocument()->getDescription(), force: (bool) $params['og_force']);
 				break;
 		}
 	}
@@ -188,7 +188,7 @@ final class OGTagsHelper
 		// Apply OpenGraph URL
 		if (($params['og_url'] ?? 1) == 1)
 		{
-			$this->conditionallyApplyMeta('og:url', $this->application->getDocument()->getBase());
+			$this->conditionallyApplyMeta('og:url', $this->application->getDocument()->getBase(), force: (bool) $params['og_force']);
 		}
 	}
 
@@ -205,7 +205,7 @@ final class OGTagsHelper
 		// Apply OpenGraph Site Name
 		if (($params['og_site_name'] ?? 1) == 1)
 		{
-			$this->conditionallyApplyMeta('og:site_name', $this->application->get('sitename', ''));
+			$this->conditionallyApplyMeta('og:site_name', $this->application->get('sitename', ''), force: (bool) $params['og_force']);
 		}
 	}
 
@@ -224,7 +224,7 @@ final class OGTagsHelper
 
 		if (!empty($fbAppId))
 		{
-			$this->conditionallyApplyMeta('fb:app_id', $fbAppId);
+			$this->conditionallyApplyMeta('fb:app_id', $fbAppId, force: (bool) $params['og_force']);
 		}
 	}
 
@@ -250,24 +250,24 @@ final class OGTagsHelper
 				return;
 
 			case 1:
-				$this->conditionallyApplyMeta('twitter:card', 'summary', 'name');
+				$this->conditionallyApplyMeta('twitter:card', 'summary', 'name', force: (bool) $params['og_force']);
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('twitter:card', 'summary_large_image', 'name');
+				$this->conditionallyApplyMeta('twitter:card', 'summary_large_image', 'name', force: (bool) $params['og_force']);
 				break;
 		}
 
 		if (!empty($twitterSite))
 		{
 			$twitterSite = (substr($twitterSite, 0, 1) == '@') ? $twitterSite : ('@' . $twitterSite);
-			$this->conditionallyApplyMeta('twitter:site', $twitterSite, 'name');
+			$this->conditionallyApplyMeta('twitter:site', $twitterSite, 'name', force: (bool) $params['og_force']);
 		}
 
 		if (!empty($twitterCreator))
 		{
 			$twitterCreator = (substr($twitterCreator, 0, 1) == '@') ? $twitterCreator : ('@' . $twitterCreator);
-			$this->conditionallyApplyMeta('twitter:creator', $twitterCreator, 'name');
+			$this->conditionallyApplyMeta('twitter:creator', $twitterCreator, 'name', force: (bool) $params['og_force']);
 		}
 
 		// Transcribe OpenGraph properties to Twitter meta
@@ -290,7 +290,7 @@ final class OGTagsHelper
 				continue;
 			}
 
-			$this->conditionallyApplyMeta('twitter:' . $key, $value, 'name');
+			$this->conditionallyApplyMeta('twitter:' . $key, $value, 'name', force: (bool) $params['og_force']);
 		}
 	}
 }

@@ -13,6 +13,7 @@ use Joomla\CMS\Event\AbstractImmutableEvent;
 use Joomla\CMS\Event\Result\ResultAware;
 use Joomla\CMS\Event\Result\ResultAwareInterface;
 use Joomla\CMS\Event\Result\ResultTypeStringAware;
+use Joomla\Registry\Registry;
 
 /**
  * Concrete event class for SocialMagic plugins to return custom SocialMagick forms when editing menu items.
@@ -45,10 +46,10 @@ final class MenuItemFormEvent extends AbstractImmutableEvent implements ResultAw
 	/**
 	 * Retrieves the `formdata` argument.
 	 *
-	 * @return  array|object|null
+	 * @return  Registry
 	 * @since   3.0.0
 	 */
-	public function getFormData(): array|object|null
+	public function getFormData(): Registry
 	{
 		return $this->arguments['formdata'];
 	}
@@ -56,12 +57,12 @@ final class MenuItemFormEvent extends AbstractImmutableEvent implements ResultAw
 	/**
 	 * Called when setting the `formdata` argument. Implicitly performs typecheck.
 	 *
-	 * @param   array|object|null  $value  The value we're trying to set.
+	 * @param   Registry  $value  The value we're trying to set.
 	 *
 	 * @return  array|object|null
 	 * @since   3.0.0
 	 */
-	protected function onSetFormdata(array|object|null $value): array|object|null
+	protected function onSetFormdata(Registry $value): array|object|null
 	{
 		return $value;
 	}

@@ -73,7 +73,7 @@ final class Menus extends AbstractPlugin
 		 * its form path using the statuc Form::addFormPath method. Therefore, we just need to use loadFile().
 		 */
 		PluginHelper::importPlugin('socialmagick');
-		$smEvent  = new MenuItemFormEvent(arguments: ['formdata' => $form->getData()]);
+		$smEvent  = new MenuItemFormEvent(arguments: ['formdata' => $event->getData() ?? $form->getData()]);
 		$results  = $this->getApplication()->getDispatcher()->dispatch($smEvent->getName(), $smEvent)['result'] ?? [];
 		$formName = array_reduce($results, fn($carry, $result) => $carry ?? $result, null);
 

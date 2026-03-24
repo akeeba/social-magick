@@ -2,6 +2,7 @@
 SocialMagick 3.0.2
 --------------------------------------------------------------------------------
 # [MEDIUM] OpenGraph settings cannot be overridden for categories and articles at the category level
+# [MEDIUM] OpenGraph settings cannot be overridden for categories and articles at the menu level
 
 SocialMagick 3.0.1
 --------------------------------------------------------------------------------

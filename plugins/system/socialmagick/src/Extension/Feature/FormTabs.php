@@ -33,7 +33,7 @@ trait FormTabs
 		[$form, $data] = array_values($event->getArguments());
 
 		$formName = $this->getFirstNonEmptyEventResult(
-			new FormInjectedEvent(arguments: ['form' => $form])
+			new FormInjectedEvent(arguments: ['form' => $form, 'data' => $data])
 		);
 
 		if (!$formName)

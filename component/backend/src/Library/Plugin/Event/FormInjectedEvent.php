@@ -14,6 +14,7 @@ use Joomla\CMS\Event\Result\ResultAware;
 use Joomla\CMS\Event\Result\ResultAwareInterface;
 use Joomla\CMS\Event\Result\ResultTypeStringAware;
 use Joomla\CMS\Form\Form;
+use Joomla\Registry\Registry;
 
 /**
  * Concrete event class for SocialMagick plugins to inject an OpenGraph form.
@@ -38,7 +39,7 @@ final class FormInjectedEvent extends AbstractImmutableEvent implements ResultAw
 	 */
 	public function __construct(string $name = 'onSocialMagickFormInjected', array $arguments = [])
 	{
-		$this->checkParams($name, ['form'], $arguments);
+		$this->checkParams($name, ['form', 'data'], $arguments);
 
 		parent::__construct($name, $arguments);
 	}
@@ -55,6 +56,17 @@ final class FormInjectedEvent extends AbstractImmutableEvent implements ResultAw
 	}
 
 	/**
+	 * Retrieves the `data` from the arguments array.
+	 *
+	 * @return  Registry  The data stored in the arguments array.
+	 * @since   3.0.2
+	 */
+	public function getData(): Registry
+	{
+		return $this->arguments['data'];
+	}
+
+	/**
 	 * Called when setting the `form` argument. Implicitly performs typecheck.
 	 *
 	 * @param   Form  $value  The value we're trying to set.
@@ -65,5 +77,24 @@ final class FormInjectedEvent extends AbstractImmutableEvent implements ResultAw
 	protected function onSetForm(Form $value): Form
 	{
 		return $value;
+	}
+
+	/**
+	 * Called when setting the `data` argument.
+	 *
+	 * Handles the initialization of the Registry object based on the provided data type.
+	 *
+	 * @param   string|array|object|null  $data  The data to be set.
+	 *
+	 * @return  Registry  The data normalised as a Joomla Registry object.
+	 * @since   3.0.2
+	 */
+	protected function onSetData(string|array|object|null $data): Registry
+	{
+		if ($data === null) {
+			return new Registry();
+		}
+
+		return new Registry($data);
 	}
 }

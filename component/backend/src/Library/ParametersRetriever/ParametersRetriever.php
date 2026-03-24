@@ -250,7 +250,6 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	 */
 	private function getMenuParameters(?MenuItem $menuItem = null, string $prefix = ''): array
 	{
-
 		// The effective menu item ID.
 		$id       = $menuItem?->id ?? 0;
 		$cacheKey = "{$id}:{$prefix}";

@@ -73,6 +73,8 @@ final class Articles extends AbstractPlugin
 
 	public function __construct($config = [])
 	{
+		parent::__construct($config);
+
 		$this->supportedComponent    = 'com_content';
 		$this->itemInjectedForms     = [
 			'com_content.article'                => 'socialmagick_article',
@@ -84,8 +86,6 @@ final class Articles extends AbstractPlugin
 			'category'   => 'socialmagick_menu_category',
 			'*'          => 'socialmagick_menu_article',
 		];
-
-		parent::__construct($config);
 	}
 
 	public static function getSubscribedEvents(): array

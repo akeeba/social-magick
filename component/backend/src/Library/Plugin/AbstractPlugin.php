@@ -333,7 +333,7 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 	 * @return  bool
 	 * @since   3.0.0
 	 */
-	protected function isMenuItemForView(array|object $formData, string $view): bool
+	protected function isMenuItemForView(Registry $formData, string $view): bool
 	{
 		$isMatch = function ($item) use ($view) {
 			if (!str_ends_with($view, '*'))
@@ -344,14 +344,8 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 			return str_starts_with($item, rtrim($view, '*'));
 		};
 
-		// Normalise the form data
-		if (is_array($formData))
-		{
-			$formData = (object) $formData;
-		}
-
 		// This must be a link to a component, obviously.
-		if (($formData->type ?? '') != 'component')
+		if (($formData->get('type') ?? '') != 'component')
 		{
 			return false;
 		}
@@ -362,20 +356,25 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 			return true;
 		}
 
-		// Legacy `params`, should not exist in Joomla 5+.
-		if (isset($formData->params) && is_array($formData->params) && $isMatch($formData->params['view']))
+		// Legacy `params`. Supposedly removed in Joomla 5+, but it's still there.
+		$params = $formData->get('params');
+
+		if (isset($params) && is_object($params) && $isMatch($params->view ?? null))
 		{
 			return true;
 		}
 
-		// Request array, should be the default in Joomla 5+.
-		if (isset($formData->request) && is_array($formData->request) && $isMatch($formData->request['view']))
+
+		// Request array. Should be the default in Joomla 5+ (though `params` still exists even in J6).
+		$request = $formData->get('request');
+
+		if (isset($request) && is_object($request) && $isMatch($request->view ?? null))
 		{
 			return true;
 		}
 
 		// Parses the link, it's in the format 'index.php?option=com_ats&view=latest'. Should not be required in J5+.
-		$link = $formData->link ?? '';
+		$link = $formData->get('link') ?? '';
 
 		if (!empty($link))
 		{

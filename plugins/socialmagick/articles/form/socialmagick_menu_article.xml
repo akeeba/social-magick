@@ -23,7 +23,6 @@
                     label="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_LABEL"
                     description="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_DESC"
                     validate="options"
-                    showon="generate_images!:0[AND]override:1"
             >
                 <option value="-1">JGLOBAL_INHERIT</option>
             </field>

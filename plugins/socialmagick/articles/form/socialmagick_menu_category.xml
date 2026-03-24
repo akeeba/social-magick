@@ -34,7 +34,6 @@
                     label="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_LABEL"
                     description="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_DESC"
                     validate="options"
-                    showon="category_override:1[AND]category_generate_images!:0"
             >
                 <option value="-1">JGLOBAL_INHERIT</option>
             </field>
@@ -191,7 +190,6 @@
                     label="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_LABEL"
                     description="COM_SOCIALMAGICK_FORM_COMMON_TEMPLATE_DESC"
                     validate="options"
-                    showon="article_override!:0[AND]article_generate_images!:0"
             >
                 <option value="-1">JGLOBAL_INHERIT</option>
             </field>

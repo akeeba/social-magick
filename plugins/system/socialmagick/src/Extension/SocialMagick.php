@@ -105,15 +105,15 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 			$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, $activeMenuItem, $input);
 
 			$imageGenerator->applyOGImage(...$arguments);
-
-			if ($cParams->get('debuglink', 0))
-			{
-				$this->preparePreviewButton();
-			}
 		}
 
 		// Apply additional OpenGraph tags
 		$ogTagsHelper->applyOpenGraphTags($params);
+
+		if ($cParams->get('debuglink', 0))
+		{
+			$this->preparePreviewButton();
+		}
 	}
 
 	/**

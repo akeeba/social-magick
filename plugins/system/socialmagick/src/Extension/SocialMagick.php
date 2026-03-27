@@ -12,7 +12,6 @@ defined('_JEXEC') || die();
 use Akeeba\Component\SocialMagick\Administrator\Library\OpenGraphTags\OGTagsHelper;
 use Akeeba\Plugin\System\SocialMagick\Extension\Traits\ImageGeneratorHelperTrait;
 use Akeeba\Plugin\System\SocialMagick\Extension\Traits\ParametersRetrieverTrait;
-use Joomla\Application\Event\ApplicationEvent;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
@@ -96,9 +95,8 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 		$ogTagsHelper        = new OGTagsHelper($this->getApplication());
 
 		// Get the applicable parameters
-		$params = $parametersRetriever->getApplicableOGParameters($activeMenuItem, $input);
-
-		$cParams   = ComponentHelper::getParams('com_socialmagick');
+		$params  = $parametersRetriever->getApplicableOGParameters($activeMenuItem, $input);
+		$cParams = ComponentHelper::getParams('com_socialmagick');
 
 		// Generate an OpenGraph image if supported and if we are requested to do so.
 		if ($params['generate_images'] == 1 && $imageGenerator->isAvailable())

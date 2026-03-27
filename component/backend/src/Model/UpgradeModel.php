@@ -97,6 +97,8 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 		'plg_socialmagick_menus',
 		'plg_socialmagick_articles',
 		'plg_socialmagick_categories',
+		'plg_socialmagick_contacts',
+		'plg_socialmagick_contactcategories',
 	];
 
 	/** @var string[] Extensions to always uninstall if they are still installed (runs on install and upgrade) */

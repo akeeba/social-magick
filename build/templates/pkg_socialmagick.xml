@@ -29,6 +29,8 @@
         <file type="plugin" group="socialmagick" id="articles">plg_socialmagick_articles.zip</file>
         <file type="plugin" group="socialmagick" id="categories">plg_socialmagick_categories.zip</file>
         <file type="plugin" group="socialmagick" id="menus">plg_socialmagick_menus.zip</file>
+        <file type="plugin" group="socialmagick" id="contacts">plg_socialmagick_contacts.zip</file>
+        <file type="plugin" group="socialmagick" id="contactcategories">plg_socialmagick_contactcategories.zip</file>
 
         <file type="plugin" group="task" id="socialmagick">plg_task_socialmagick.zip</file>
     </files>

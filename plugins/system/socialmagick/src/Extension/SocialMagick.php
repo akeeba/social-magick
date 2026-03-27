@@ -98,10 +98,11 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 		// Get the applicable parameters
 		$params = $parametersRetriever->getApplicableOGParameters($activeMenuItem, $input);
 
+		$cParams   = ComponentHelper::getParams('com_socialmagick');
+
 		// Generate an OpenGraph image if supported and if we are requested to do so.
 		if ($params['generate_images'] == 1 && $imageGenerator->isAvailable())
 		{
-			$cParams   = ComponentHelper::getParams('com_socialmagick');
 			$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, $activeMenuItem, $input);
 
 			$imageGenerator->applyOGImage(...$arguments);

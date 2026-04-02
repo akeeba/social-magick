@@ -597,6 +597,26 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$shadowLayer->clutImage($shadowClut, 7);
 			$shadowClut->destroy();
 
+			// Pad the canvas before blurring. Without padding, Imagick's default EDGE virtual-pixel
+			// method repeats the outermost canvas pixels outside the boundary. Because the canvas is
+			// trimmed flush against the opaque glyphs, those repeated pixels are opaque, so the
+			// Gaussian kernel at every edge receives opaque neighbours instead of transparent ones.
+			// The expected smooth falloff never forms and a hard rectangular perimeter appears around
+			// the shadow. Padding with transparent pixels gives the kernel room to fall off correctly.
+			$blurPad = ($shadowBlur > 0.0) ? (int) ceil($shadowBlur * 3.0) + 2 : 0;
+
+			if ($blurPad > 0)
+			{
+				$origW     = $shadowLayer->getImageWidth();
+				$origH     = $shadowLayer->getImageHeight();
+				$padCanvas = new Imagick();
+				$padCanvas->newImage($origW + 2 * $blurPad, $origH + 2 * $blurPad, new ImagickPixel('transparent'));
+				$padCanvas->compositeImage($shadowLayer, Imagick::COMPOSITE_DEFAULT, $blurPad, $blurPad);
+				$shadowLayer->destroy();
+				$shadowLayer = $padCanvas;
+				unset($padCanvas);
+			}
+
 			// Blur
 			$shadowLayer->gaussianBlurImage(0, $shadowBlur);
 
@@ -604,12 +624,13 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$shadowLayer->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA);
 
 			// The fill caption sits at ($strokeWidth, $strokeWidth) inside the stroke canvas, so the
-			// shadow must be nudged by $strokeWidth to align behind the fill text.
+			// shadow must be nudged by $strokeWidth to align behind the fill text. The blur padding is
+			// subtracted so the shadow lines up at the intended offset position.
 			$image->compositeImage(
 				$shadowLayer,
 				Imagick::COMPOSITE_DEFAULT,
-				(int) $xPos + $strokeWidth + $shadowOffsetX,
-				(int) $yPos + $strokeWidth + $shadowOffsetY
+				(int) $xPos + $strokeWidth + $shadowOffsetX - $blurPad,
+				(int) $yPos + $strokeWidth + $shadowOffsetY - $blurPad
 			);
 
 			$shadowLayer->destroy();

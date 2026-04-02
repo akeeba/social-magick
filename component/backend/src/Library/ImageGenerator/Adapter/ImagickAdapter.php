@@ -173,9 +173,15 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		// Overlay the text (if necessary)
-		$strokeColor = $template['text-stroke-color'] ?? '#000000';
-		$strokeWidth = $template['text-stroke-width'] ?? 0;
-		$this->renderOverlayText($text, $template, $image, $strokeColor, $strokeWidth);
+		$strokeColor   = $template['text-stroke-color'] ?? '#000000';
+		$strokeWidth   = (int) ($template['text-stroke-width'] ?? 0);
+		$shadowEnabled = (bool) ($template['text-shadow-enable'] ?? false);
+		$shadowColor   = (string) ($template['text-shadow-color'] ?? '#000000');
+		$shadowOffsetX = (int) ($template['text-shadow-offset-x'] ?? 4);
+		$shadowOffsetY = (int) ($template['text-shadow-offset-y'] ?? 4);
+		$shadowBlur    = max(0.0, (float) ($template['text-shadow-blur'] ?? 3.0));
+		$shadowOpacity = min(1.0, max(0.0, (float) ($template['text-shadow-opacity'] ?? 0.6)));
+		$this->renderOverlayText($text, $template, $image, $strokeColor, $strokeWidth, $shadowEnabled, $shadowColor, $shadowOffsetX, $shadowOffsetY, $shadowBlur, $shadowOpacity);
 
 		// Write the image
 		$imageFormat = $this->getNormalizedExtension($outFile);
@@ -367,7 +373,7 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 	 *
 	 * @since   1.0.0
 	 */
-	private function renderOverlayText(string $text, array $template, Imagick &$image, string $strokeColor = '', int $strokeWidth = 0): void
+	private function renderOverlayText(string $text, array $template, Imagick &$image, string $strokeColor = '', int $strokeWidth = 0, bool $shadowEnabled = false, string $shadowColor = '#000000', int $shadowOffsetX = 4, int $shadowOffsetY = 4, float $shadowBlur = 3.0, float $shadowOpacity = 0.6): void
 	{
 		// Make sure we are told to overlay text
 		if (($template['overlay_text'] ?? 1) != 1)
@@ -586,6 +592,37 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$theText = $strokeCanvas;
 
 			unset($strokeCanvas);
+		}
+
+		// Render shadow (if enabled): clone the complete stroke+fill composite, recolour to shadow
+		// colour, blur it, apply opacity, and composite it at the offset position behind $theText.
+		if ($shadowEnabled)
+		{
+			$shadowLayer = clone $theText;
+
+			// Recolour the shadow layer using a 1×1 CLUT (RGB channels only; alpha is preserved)
+			$shadowClut       = new Imagick();
+			$shadowColorPixel = new ImagickPixel($shadowColor);
+			$shadowClut->newImage(1, 1, $shadowColorPixel);
+			$shadowColorPixel->destroy();
+			$shadowLayer->clutImage($shadowClut, 7);
+			$shadowClut->destroy();
+
+			// Blur
+			$shadowLayer->gaussianBlurImage(0, $shadowBlur);
+
+			// Apply opacity
+			$shadowLayer->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA);
+
+			// Composite shadow behind the text
+			$image->compositeImage(
+				$shadowLayer,
+				Imagick::COMPOSITE_DEFAULT,
+				(int) $xPos + $shadowOffsetX,
+				(int) $yPos + $shadowOffsetY
+			);
+
+			$shadowLayer->destroy();
 		}
 
 		// Apply opacity to $theText

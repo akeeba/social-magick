@@ -597,25 +597,35 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$shadowLayer->clutImage($shadowClut, 7);
 			$shadowClut->destroy();
 
-			// Pad the canvas before blurring. Without padding, Imagick's default EDGE virtual-pixel
-			// method repeats the outermost canvas pixels outside the boundary. Because the canvas is
-			// trimmed flush against the opaque glyphs, those repeated pixels are opaque, so the
-			// Gaussian kernel at every edge receives opaque neighbours instead of transparent ones.
-			// The expected smooth falloff never forms and a hard rectangular perimeter appears around
-			// the shadow. Padding with transparent pixels gives the kernel room to fall off correctly.
+			// Pad the canvas before blurring so the Gaussian kernel has room to fall off to
+			// transparent at the glyph edges. Without padding, Imagick's default EDGE virtual-pixel
+			// method repeats the outermost opaque glyph pixels outside the canvas boundary, so the
+			// kernel never sees transparent neighbours and a hard rectangular perimeter appears
+			// around the shadow instead of a smooth falloff.
 			$blurPad = ($shadowBlur > 0.0) ? (int) ceil($shadowBlur * 3.0) + 2 : 0;
 
 			if ($blurPad > 0)
 			{
-				$origW     = $shadowLayer->getImageWidth();
-				$origH     = $shadowLayer->getImageHeight();
-				$padCanvas = new Imagick();
-				$padCanvas->newImage($origW + 2 * $blurPad, $origH + 2 * $blurPad, new ImagickPixel('transparent'));
-				$padCanvas->compositeImage($shadowLayer, Imagick::COMPOSITE_DEFAULT, $blurPad, $blurPad);
+				$origW            = $shadowLayer->getImageWidth();
+				$origH            = $shadowLayer->getImageHeight();
+				$transparentPixel = new ImagickPixel('transparent');
+				$padCanvas        = new Imagick();
+				$padCanvas->newImage($origW + 2 * $blurPad, $origH + 2 * $blurPad, $transparentPixel);
+				$transparentPixel->destroy();
+				// Explicitly activate the alpha channel — some Imagick builds do not enable it
+				// automatically even when the fill colour is 'transparent'.
+				$padCanvas->setImageAlphaChannel(Imagick::ALPHACHANNEL_ACTIVATE);
+				$padCanvas->compositeImage($shadowLayer, Imagick::COMPOSITE_OVER, $blurPad, $blurPad);
 				$shadowLayer->destroy();
 				$shadowLayer = $padCanvas;
 				unset($padCanvas);
 			}
+
+			// Override the virtual-pixel sampling method to TRANSPARENT so that any pixel sampled
+			// outside the canvas boundary during blurring is treated as fully transparent. Combined
+			// with the padding above this eliminates the hard rectangular perimeter on any Imagick
+			// build regardless of its default virtual-pixel behaviour.
+			$shadowLayer->setImageVirtualPixelMethod(Imagick::VIRTUALPIXELMETHOD_TRANSPARENT);
 
 			// Blur
 			$shadowLayer->gaussianBlurImage(0, $shadowBlur);

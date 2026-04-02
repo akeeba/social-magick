@@ -469,6 +469,70 @@
         />
 
         <field
+                name="text-shadow-enable"
+                type="radio"
+                layout="joomla.form.field.radio.switcher"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_ENABLE_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_ENABLE_DESC"
+                class="btn-group btn-group-yesno"
+                default="0"
+                showon="overlay_text:1"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field
+                name="text-shadow-color"
+                type="color"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_COLOR_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_COLOR_DESC"
+                default="#000000"
+                format="hex"
+                showon="overlay_text:1[AND]text-shadow-enable:1"
+        />
+
+        <field
+                name="text-shadow-offset-x"
+                type="text"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OFFSET_X_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OFFSET_X_DESC"
+                filter="integer"
+                default="4"
+                showon="overlay_text:1[AND]text-shadow-enable:1"
+        />
+
+        <field
+                name="text-shadow-offset-y"
+                type="text"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OFFSET_Y_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OFFSET_Y_DESC"
+                filter="integer"
+                default="4"
+                showon="overlay_text:1[AND]text-shadow-enable:1"
+        />
+
+        <field
+                name="text-shadow-blur"
+                type="text"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_BLUR_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_BLUR_DESC"
+                filter="float"
+                default="3.0"
+                showon="overlay_text:1[AND]text-shadow-enable:1"
+        />
+
+        <field
+                name="text-shadow-opacity"
+                type="text"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OPACITY_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_SHADOW_OPACITY_DESC"
+                filter="float"
+                default="0.6"
+                showon="overlay_text:1[AND]text-shadow-enable:1"
+        />
+
+        <field
                 name="text-height"
                 type="text"
                 label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_TEXT_HEIGHT_LABEL"

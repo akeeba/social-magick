@@ -368,6 +368,12 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 	 * @param   Imagick  $image        The image to overlay the text.
 	 * @param   string   $strokeColor  The stroke color (optional, default empty)
 	 * @param   int      $strokeWidth  The stroke width in pixels (optional, default 0)
+	 * @param   bool     $shadowEnabled  Whether to render a drop shadow.
+	 * @param   string   $shadowColor    Shadow colour as a CSS hex string (e.g. '#000000').
+	 * @param   int      $shadowOffsetX  Horizontal shadow offset in pixels.
+	 * @param   int      $shadowOffsetY  Vertical shadow offset in pixels.
+	 * @param   float    $shadowBlur     Gaussian blur sigma for shadow softness.
+	 * @param   float    $shadowOpacity  Shadow opacity from 0.0 (transparent) to 1.0 (opaque).
 	 *
 	 * @return  void
 	 *

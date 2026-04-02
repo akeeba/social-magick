@@ -587,9 +587,9 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 		// though the outline itself is shifted.
 		if ($shadowEnabled)
 		{
-			$shadowLayer = clone $theText;
-
-			// Recolour the shadow layer using a 1×1 CLUT (RGB channels only; alpha is preserved)
+			// Clone the fill-only glyph and recolour it to the shadow colour.
+			// The CLUT operates on RGB channels only (channel mask 7 = R|G|B), leaving alpha intact.
+			$shadowLayer      = clone $theText;
 			$shadowClut       = new Imagick();
 			$shadowColorPixel = new ImagickPixel($shadowColor);
 			$shadowClut->newImage(1, 1, $shadowColorPixel);
@@ -597,53 +597,33 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$shadowLayer->clutImage($shadowClut, 7);
 			$shadowClut->destroy();
 
-			// Pad the canvas before blurring so the Gaussian kernel has room to fall off to
-			// transparent at the glyph edges. Without padding, Imagick's default EDGE virtual-pixel
-			// method repeats the outermost opaque glyph pixels outside the canvas boundary, so the
-			// kernel never sees transparent neighbours and a hard rectangular perimeter appears
-			// around the shadow instead of a smooth falloff.
-			$blurPad = ($shadowBlur > 0.0) ? (int) ceil($shadowBlur * 3.0) + 2 : 0;
-
-			if ($blurPad > 0)
-			{
-				$origW            = $shadowLayer->getImageWidth();
-				$origH            = $shadowLayer->getImageHeight();
-				$transparentPixel = new ImagickPixel('transparent');
-				$padCanvas        = new Imagick();
-				$padCanvas->newImage($origW + 2 * $blurPad, $origH + 2 * $blurPad, $transparentPixel);
-				$transparentPixel->destroy();
-				// Explicitly activate the alpha channel — some Imagick builds do not enable it
-				// automatically even when the fill colour is 'transparent'.
-				$padCanvas->setImageAlphaChannel(Imagick::ALPHACHANNEL_ACTIVATE);
-				$padCanvas->compositeImage($shadowLayer, Imagick::COMPOSITE_OVER, $blurPad, $blurPad);
-				$shadowLayer->destroy();
-				$shadowLayer = $padCanvas;
-				unset($padCanvas);
-			}
-
-			// Override the virtual-pixel sampling method to TRANSPARENT so that any pixel sampled
-			// outside the canvas boundary during blurring is treated as fully transparent. Combined
-			// with the padding above this eliminates the hard rectangular perimeter on any Imagick
-			// build regardless of its default virtual-pixel behaviour.
-			$shadowLayer->setImageVirtualPixelMethod(Imagick::VIRTUALPIXELMETHOD_TRANSPARENT);
-
-			// Blur
-			$shadowLayer->gaussianBlurImage(0, $shadowBlur);
-
-			// Apply opacity
-			$shadowLayer->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA);
-
-			// The fill caption sits at ($strokeWidth, $strokeWidth) inside the stroke canvas, so the
-			// shadow must be nudged by $strokeWidth to align behind the fill text. The blur padding is
-			// subtracted so the shadow lines up at the intended offset position.
-			$image->compositeImage(
+			// Place the shadow glyph on a full-image-sized transparent canvas at the desired
+			// offset position. Working at full image size mirrors the approach used by GDAdapter
+			// and guarantees the Gaussian kernel always has ample transparent context around the
+			// glyph — no hard rectangular perimeter can form because the blur never reaches the
+			// canvas edge. A small padCanvas with only a few pixels of margin is not reliable
+			// because setImageAlphaChannel(ACTIVATE) leaves pixels at alpha=1 on some Imagick
+			// builds, making the canvas opaque and visible when composited.
+			$shadowCanvas = new Imagick();
+			$shadowCanvas->newImage($image->getImageWidth(), $image->getImageHeight(), new ImagickPixel('black'));
+			// ALPHACHANNEL_TRANSPARENT forces every pixel's alpha to 0 (fully transparent),
+			// regardless of how newImage() initialised the canvas. ALPHACHANNEL_ACTIVATE would
+			// only enable the channel while preserving existing alpha values, which on some builds
+			// leaves all pixels at alpha=1 (opaque black) — causing the dark rectangle artefact.
+			$shadowCanvas->setImageAlphaChannel(Imagick::ALPHACHANNEL_TRANSPARENT);
+			$shadowCanvas->compositeImage(
 				$shadowLayer,
-				Imagick::COMPOSITE_DEFAULT,
-				(int) $xPos + $strokeWidth + $shadowOffsetX - $blurPad,
-				(int) $yPos + $strokeWidth + $shadowOffsetY - $blurPad
+				Imagick::COMPOSITE_OVER,
+				(int) $xPos + $strokeWidth + $shadowOffsetX,
+				(int) $yPos + $strokeWidth + $shadowOffsetY
 			);
-
 			$shadowLayer->destroy();
+
+			// Blur, apply opacity, then composite onto the main image at (0, 0).
+			$shadowCanvas->gaussianBlurImage(0, $shadowBlur);
+			$shadowCanvas->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA);
+			$image->compositeImage($shadowCanvas, Imagick::COMPOSITE_DEFAULT, 0, 0);
+			$shadowCanvas->destroy();
 		}
 
 		// If we have a stroke we need to composite the text on top of the stroke, otherwise text opacity will not work.

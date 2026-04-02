@@ -2200,6 +2200,51 @@ php_value post_max_size 10M
       text is rendered with the stroke, and the opacity is applied to the
       whole overlay text including the stroke.</para>
 
+      <para>Another way to improve legibility — and also to add depth or a
+      floating effect to your text — is to enable a drop shadow with the
+      <guilabel>Text Drop Shadow</guilabel> toggle. When enabled, a soft
+      shadow copy of the text is rendered behind the stroke and fill, giving
+      the impression that the text is lifted above the background.</para>
+
+      <para>Six options control the shadow appearance:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Shadow Colour</guilabel> — the colour of the
+          shadow. Black (<code>#000000</code>) is the most common choice, but
+          any colour works. A coloured shadow can be used for glow effects
+          when combined with a light shadow colour and low opacity.</para>
+        </listitem>
+        <listitem>
+          <para><guilabel>Shadow Offset X</guilabel> and <guilabel>Shadow
+          Offset Y</guilabel> — how far, in pixels, the shadow is displaced
+          from the text horizontally and vertically. Positive X moves the
+          shadow to the right; positive Y moves it downward. Use negative
+          values to cast the shadow to the left or upward. A value of 4 for
+          both axes is a good starting point.</para>
+        </listitem>
+        <listitem>
+          <para><guilabel>Shadow Blur</guilabel> — the softness of the
+          shadow. Higher values produce a more diffuse, cloud-like shadow;
+          lower values (or 0) produce a hard-edged shadow. A value of
+          <literal>3.0</literal> is a good starting point.</para>
+        </listitem>
+        <listitem>
+          <para><guilabel>Shadow Opacity</guilabel> — how opaque the shadow
+          is, from <literal>0.0</literal> (fully transparent, invisible) to
+          <literal>1.0</literal> (fully opaque, solid). A value around
+          <literal>0.6</literal> gives a realistic, subtle shadow without
+          overwhelming the text.</para>
+        </listitem>
+      </itemizedlist>
+
+      <note>
+        <para>When a text stroke is also enabled, the drop shadow is cast
+        from the complete stroke-and-fill glyph, so the shadow outline
+        matches the full visible extent of the text including its
+        stroke.</para>
+      </note>
+
       <bridgehead>Text positioning</bridgehead>
 
       <para>SocialMagick renders text inside a text box. The size (width and

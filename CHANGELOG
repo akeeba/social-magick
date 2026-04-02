@@ -1,6 +1,7 @@
 <?php die(); ?>
 SocialMagick 3.0.2
 --------------------------------------------------------------------------------
++ Optional text drop shadow for overlay text (colour, X/Y offset, blur, opacity)
 + Support for Joomla Contacts (com_contact) OpenGraph integration
 + Support for Joomla Contact Categories OpenGraph integration
 + Option to force-set the OpenGraph data

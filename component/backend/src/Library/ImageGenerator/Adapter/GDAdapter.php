@@ -688,9 +688,10 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		// Render shadow (if enabled) onto a separate canvas, blur it, then composite onto $image
 		if ($shadowEnabled)
 		{
-			$shadowRGBA    = $this->hexToRGBA($shadowColor);
-			$gdAlpha       = (int) round((1.0 - $shadowOpacity) * 127);
-			$blurPasses    = max(1, (int) round($shadowBlur * 2.0));
+			$shadowRGBA  = $this->hexToRGBA($shadowColor);
+			$blurPasses  = max(1, (int) round($shadowBlur * 2.0));
+			$canvasW     = $maxWidth + 100;
+			$canvasH     = $maxHeight + 100;
 
 			// Compute yOffset and centerYOffset the same way as the fill-text block below
 			$boundingBoxShadow   = imagettfbbox($fontSize, 0, $font, $lines[0]['text']);
@@ -702,20 +703,22 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 				$centerYOffsetShadow = (int) ceil(($maxHeight - $textHeight) / 2.0);
 			}
 
-			// Create an isolated transparent canvas for the shadow
-			$shadowCanvas = imagecreatetruecolor($maxWidth + 100, $maxHeight + 100);
-			imagealphablending($shadowCanvas, false);
-			$shadowTransparent = imagecolorallocatealpha($shadowCanvas, 0, 0, 0, 127);
-			imagefilledrectangle($shadowCanvas, 0, 0, $maxWidth + 100, $maxHeight + 100, $shadowTransparent);
-			imagealphablending($shadowCanvas, true);
+			/**
+			 * GD's IMG_FILTER_GAUSSIAN_BLUR does not blur the alpha channel — only RGB is processed.
+			 * Drawing the shadow as a semi-transparent colour on a transparent canvas and then blurring
+			 * produces soft RGB edges but a hard alpha boundary that looks harsh.
+			 *
+			 * Fix: draw the shadow glyphs as white-on-black (fully opaque) on a mask canvas, blur that
+			 * mask so the luminosity fades smoothly at glyph edges, then derive per-pixel alpha from the
+			 * blurred mask brightness × shadowOpacity.  This gives a properly soft alpha channel without
+			 * any pixel-by-pixel alpha manipulation at the blur stage.
+			 */
 
-			$shadowColorResource = imagecolorallocatealpha(
-				$shadowCanvas,
-				$shadowRGBA[0],
-				$shadowRGBA[1],
-				$shadowRGBA[2],
-				$gdAlpha
-			);
+			// Step 1 – luminosity mask: white glyphs on a black, fully-opaque canvas.
+			$maskCanvas = imagecreatetruecolor($canvasW, $canvasH);
+			$maskBlack  = imagecolorallocate($maskCanvas, 0, 0, 0);
+			imagefilledrectangle($maskCanvas, 0, 0, $canvasW - 1, $canvasH - 1, $maskBlack);
+			$maskWhite = imagecolorallocate($maskCanvas, 255, 255, 255);
 
 			foreach ($lines as $line)
 			{
@@ -723,26 +726,60 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 				$y1Shadow = (int) (50 + $line['y'] + $centerYOffsetShadow + $strokeWidth);
 
 				imagettftext(
-					$shadowCanvas,
+					$maskCanvas,
 					$fontSize,
 					0,
 					$x1Shadow + $shadowOffsetX,
 					$y1Shadow + (int) $yOffsetShadow + $shadowOffsetY,
-					$shadowColorResource,
+					$maskWhite,
 					$font,
 					$line['text']
 				);
 			}
 
-			// Blur the shadow canvas
+			// Step 2 – blur the mask (blurs the white glyph shapes; luminosity now fades at edges).
 			for ($i = 0; $i < $blurPasses; $i++)
 			{
-				imagefilter($shadowCanvas, IMG_FILTER_GAUSSIAN_BLUR);
+				imagefilter($maskCanvas, IMG_FILTER_GAUSSIAN_BLUR);
 			}
 
-			// Composite the blurred shadow onto the main canvas
+			// Step 3 – build the shadow canvas: for every pixel whose mask brightness > 0 set the
+			// shadow colour with alpha derived from (brightness / 255) × shadowOpacity.
+			$shadowCanvas = imagecreatetruecolor($canvasW, $canvasH);
+			imagealphablending($shadowCanvas, false);
+			$shadowTransparent = imagecolorallocatealpha($shadowCanvas, 0, 0, 0, 127);
+			imagefilledrectangle($shadowCanvas, 0, 0, $canvasW - 1, $canvasH - 1, $shadowTransparent);
+
+			for ($py = 0; $py < $canvasH; $py++)
+			{
+				for ($px = 0; $px < $canvasW; $px++)
+				{
+					$maskPixel  = imagecolorat($maskCanvas, $px, $py);
+					$brightness = ($maskPixel >> 16) & 0xFF; // R channel of a white-on-black image
+
+					if ($brightness === 0)
+					{
+						continue;
+					}
+
+					$effectiveOpacity = ($brightness / 255.0) * $shadowOpacity;
+					$gdAlpha          = (int) round((1.0 - $effectiveOpacity) * 127);
+					$pixelColor       = imagecolorallocatealpha(
+						$shadowCanvas,
+						$shadowRGBA[0],
+						$shadowRGBA[1],
+						$shadowRGBA[2],
+						$gdAlpha
+					);
+					imagesetpixel($shadowCanvas, $px, $py, $pixelColor);
+				}
+			}
+
+			imagedestroy($maskCanvas);
+
+			// Step 4 – composite the shadow onto the main canvas.
 			imagealphablending($image, true);
-			imagecopy($image, $shadowCanvas, 0, 0, 0, 0, $maxWidth + 100, $maxHeight + 100);
+			imagecopy($image, $shadowCanvas, 0, 0, 0, 0, $canvasW, $canvasH);
 
 			imagedestroy($shadowCanvas);
 		}

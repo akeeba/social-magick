@@ -9,16 +9,16 @@ Add optional drop-shadow rendering for overlay text in SocialMagick templates. T
 
 ## Template Parameters
 
-Six new fields are added to the `text` fieldset in `component/backend/forms/template.xml`, immediately after the existing stroke fields:
+Six new fields are added to the `text` fieldset in `component/backend/forms/template.xml`, immediately after the existing stroke fields. Integer offset fields use `type="text"` with `filter="integer"`, matching the existing codebase pattern:
 
-| Field name | Type | Default | `showon` condition |
+| Field name | XML type / filter | Default | `showon` condition |
 |---|---|---|---|
 | `text-shadow-enable` | radio switcher | `0` | `overlay_text:1` |
-| `text-shadow-color` | color (hex) | `#000000` | `overlay_text:1[AND]text-shadow-enable:1` |
-| `text-shadow-offset-x` | integer | `4` | `overlay_text:1[AND]text-shadow-enable:1` |
-| `text-shadow-offset-y` | integer | `4` | `overlay_text:1[AND]text-shadow-enable:1` |
-| `text-shadow-blur` | float (text field) | `3.0` | `overlay_text:1[AND]text-shadow-enable:1` |
-| `text-shadow-opacity` | float (text field) | `0.6` | `overlay_text:1[AND]text-shadow-enable:1` |
+| `text-shadow-color` | `type="color"` | `#000000` | `overlay_text:1[AND]text-shadow-enable:1` |
+| `text-shadow-offset-x` | `type="text"` / `filter="integer"` | `4` | `overlay_text:1[AND]text-shadow-enable:1` |
+| `text-shadow-offset-y` | `type="text"` / `filter="integer"` | `4` | `overlay_text:1[AND]text-shadow-enable:1` |
+| `text-shadow-blur` | `type="text"` / `filter="float"` | `3.0` | `overlay_text:1[AND]text-shadow-enable:1` |
+| `text-shadow-opacity` | `type="text"` / `filter="float"` | `0.6` | `overlay_text:1[AND]text-shadow-enable:1` |
 
 `text-shadow-blur` is a unified sigma value. GD internally multiplies it by 2.0 to get the number of `IMG_FILTER_GAUSSIAN_BLUR` passes, making the visual result roughly equivalent across adapters at the same configured value.
 
@@ -28,18 +28,18 @@ Negative values are valid for `text-shadow-offset-x` and `text-shadow-offset-y`.
 
 ## Data Flow
 
-`makeImage()` in both adapters extracts shadow parameters from `$template` and passes them to `renderOverlayText()`, following the exact same pattern as the existing stroke parameters:
+`makeImage()` in both adapters extracts shadow parameters from `$template` and passes them to `renderOverlayText()`, following the exact same pattern as the existing stroke parameters. Clamping is applied at extraction time:
 
 ```php
 $shadowEnabled = (bool)  ($template['text-shadow-enable']   ?? false);
 $shadowColor   = (string)($template['text-shadow-color']    ?? '#000000');
 $shadowOffsetX = (int)   ($template['text-shadow-offset-x'] ?? 4);
 $shadowOffsetY = (int)   ($template['text-shadow-offset-y'] ?? 4);
-$shadowBlur    = (float) ($template['text-shadow-blur']     ?? 3.0);
-$shadowOpacity = (float) ($template['text-shadow-opacity']  ?? 0.6);
+$shadowBlur    = max(0.0, (float)($template['text-shadow-blur']    ?? 3.0));
+$shadowOpacity = min(1.0, max(0.0, (float)($template['text-shadow-opacity'] ?? 0.6)));
 ```
 
-These six values are then threaded through `renderOverlayText()` down into the adapter-specific text rendering logic.
+`$shadowOpacity` is clamped to [0.0, 1.0] and `$shadowBlur` to ≥ 0.0 to prevent undefined behavior in both adapters. These six values are then threaded through `renderOverlayText()` down into the adapter-specific text rendering logic.
 
 ## Rendering Order
 
@@ -69,15 +69,19 @@ private function renderOverlayText(
 
 ### Shadow rendering in `renderText()`
 
-Inserted before the existing stroke rendering block:
+Inserted before the existing stroke rendering block. Because `IMG_FILTER_GAUSSIAN_BLUR` blurs the entire canvas, the shadow must be rendered on an isolated canvas, blurred, then composited onto `$image` — otherwise blurring would corrupt the stroke and fill layers.
 
 1. Compute GD alpha: `$gdAlpha = (int) round((1.0 - $shadowOpacity) * 127)`
 2. Compute blur passes: `$blurPasses = max(1, (int) round($shadowBlur * 2.0))`
-3. Allocate shadow color with alpha: `imagecolorallocatealpha($image, $r, $g, $b, $gdAlpha)`
-4. For each line, call `imagettftext()` at `($x1 + $shadowOffsetX, $y1 + $shadowOffsetY)` using the shadow color resource
-5. Run `imagefilter($image, IMG_FILTER_GAUSSIAN_BLUR)` `$blurPasses` times
+3. Create a separate transparent shadow canvas: `imagecreatetruecolor($maxWidth + 100, $maxHeight + 100)` — `$maxWidth`/`$maxHeight` are parameters already in scope in `renderText()`. Initialise it fully transparent with `imagealphablending(false)` + `imagecolorallocatealpha(..., 127)` fill, then `imagealphablending(true)`.
+4. Allocate shadow color with alpha: `imagecolorallocatealpha($shadowCanvas, $r, $g, $b, $gdAlpha)` where `[$r, $g, $b]` come from `hexToRGBA($shadowColor)`
+5. Compute `$boundingBox` / `$yOffset` / `$centerYOffset` (identical calculation to the existing fill-text and stroke-text blocks)
+6. For each line, call `imagettftext($shadowCanvas, $fontSize, 0, $x1 + $shadowOffsetX, $y1 + $yOffset + $shadowOffsetY, $shadowColorResource, $font, $line['text'])` — `$yOffset` is included exactly as it is for fill text
+7. Run `imagefilter($shadowCanvas, IMG_FILTER_GAUSSIAN_BLUR)` `$blurPasses` times
+8. `imagealphablending($image, true)` then `imagecopy($image, $shadowCanvas, 0, 0, 0, 0, $maxWidth + 100, $maxHeight + 100)` — with alpha blending enabled on the destination, `imagecopy()` correctly blends the shadow's per-pixel alpha over the transparent canvas, consistent with how the rest of the codebase composites layers
+9. `imagedestroy($shadowCanvas)`
 
-The shadow coordinates use the same `$x1`, `$y1` base as fill text (which already incorporates the 50px padding, stroke width offset, and vertical centering).
+After this block the existing stroke and fill rendering proceed unchanged.
 
 ## ImagickAdapter
 
@@ -87,15 +91,17 @@ The shadow coordinates use the same `$x1`, `$y1` base as fill text (which alread
 
 ### Shadow rendering in `renderOverlayText()`
 
-After `$theText` (the stroke+fill composite) is fully built and before opacity is applied to it:
+Inserted after `$xPos`/`$yPos` are computed AND after the `if (isset($strokeCanvas))` stroke-merge block, but before `applyImageEffectOpacity($theText, ...)` is called. At this point `$theText` is the complete stroke+fill composite and the position variables are defined.
 
 1. Clone `$theText` → `$shadowLayer`
-2. Recolor `$shadowLayer` to shadow color using `clutImage` (same technique used for text and stroke color throughout this method)
-3. Blur: `$shadowLayer->blurImage(0, $shadowBlur)` (radius 0, sigma = blur factor)
+2. Recolor `$shadowLayer` to shadow color using `clutImage` with a 1×1 CLUT pixel of the shadow color (same technique used throughout this method). Because the CLUT is 1×1, all source RGB values map to the shadow color regardless of the original colors; `channel=7` (RGB only) preserves the alpha channel.
+3. Blur: `$shadowLayer->gaussianBlurImage(0, $shadowBlur)` (radius 0 = auto-calculate from sigma)
 4. Apply opacity: `$shadowLayer->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA)`
 5. Composite `$shadowLayer` onto `$image` at `($xPos + $shadowOffsetX, $yPos + $shadowOffsetY)` using `COMPOSITE_DEFAULT`
 6. Destroy `$shadowLayer`
 7. Continue with existing opacity + composite of `$theText` at `($xPos, $yPos)`
+
+`$xPos`/`$yPos` are computed before the stroke merge using `$theText`'s pre-merge dimensions minus `2 * $strokeWidth`. After the merge, `$theText` is the stroke canvas (dimensions = fill caption + `2 * $strokeWidth`), so these positions already correctly place the merged composite. Shadow compositing at `($xPos + $shadowOffsetX, $yPos + $shadowOffsetY)` needs no further stroke-width correction.
 
 ## Language Strings
 

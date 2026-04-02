@@ -465,6 +465,7 @@
                 addonAfter="px"
                 filter="integer"
                 default="0"
+                showon="overlay_text:1"
         />
 
         <field

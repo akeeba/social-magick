@@ -109,9 +109,15 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		// Overlay the text (if necessary)
-		$strokeColor = $template['text-stroke-color'] ?? '#000000';
-		$strokeWidth = $template['text-stroke-width'] ?? 0;
-		$this->renderOverlayText($text, $template, $image, $strokeColor, $strokeWidth);
+		$strokeColor   = $template['text-stroke-color'] ?? '#000000';
+		$strokeWidth   = (int) ($template['text-stroke-width'] ?? 0);
+		$shadowEnabled = (bool) ($template['text-shadow-enable'] ?? false);
+		$shadowColor   = (string) ($template['text-shadow-color'] ?? '#000000');
+		$shadowOffsetX = (int) ($template['text-shadow-offset-x'] ?? 4);
+		$shadowOffsetY = (int) ($template['text-shadow-offset-y'] ?? 4);
+		$shadowBlur    = max(0.0, (float) ($template['text-shadow-blur'] ?? 3.0));
+		$shadowOpacity = min(1.0, max(0.0, (float) ($template['text-shadow-opacity'] ?? 0.6)));
+		$this->renderOverlayText($text, $template, $image, $strokeColor, $strokeWidth, $shadowEnabled, $shadowColor, $shadowOffsetX, $shadowOffsetY, $shadowBlur, $shadowOpacity);
 
 		// Write out the image file...
 		$imageType = $this->getNormalizedExtension($outFile);
@@ -527,7 +533,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 	 *
 	 * @since   1.0.0
 	 */
-	private function renderOverlayText(string $text, array $template, &$image, string $strokeColor = '', int $strokeWidth = 0): void
+	private function renderOverlayText(string $text, array $template, &$image, string $strokeColor = '', int $strokeWidth = 0, bool $shadowEnabled = false, string $shadowColor = '#000000', int $shadowOffsetX = 4, int $shadowOffsetY = 4, float $shadowBlur = 3.0, float $shadowOpacity = 0.6): void
 	{
 		// Make sure we are told to overlay text
 		if (($template['overlay_text'] ?? 1) != 1)
@@ -543,7 +549,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		$fontSize = ((abs($template['font-size']) >= 1) ? abs($template['font-size']) : 24) * 0.755;
 		$fontPath = $this->normalizeFont($template['text-font']);
 		[$textImage, $textImageWidth, $textImageHeight]
-			= $this->renderText($text, $template['text-color'], $template['text-align'], $fontPath, $fontSize, $template['text-width'], $template['text-height'], $template['text-y-center'] == 1, 1.35, $strokeColor, $strokeWidth);
+			= $this->renderText($text, $template['text-color'], $template['text-align'], $fontPath, $fontSize, $template['text-width'], $template['text-height'], $template['text-y-center'] == 1, 1.35, $strokeColor, $strokeWidth, $shadowEnabled, $shadowColor, $shadowOffsetX, $shadowOffsetY, $shadowBlur, $shadowOpacity);
 
 		if (empty($textImage))
 		{
@@ -588,7 +594,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 	 *
 	 * @since   1.0.0
 	 */
-	private function renderText(string $text, string $color, string $alignment, string $font, float $fontSize, int $maxWidth, int $maxHeight, bool $centerTextVertically, float $lineSpacing = 1.35, string $strokeColor = '', int $strokeWidth = 0)
+	private function renderText(string $text, string $color, string $alignment, string $font, float $fontSize, int $maxWidth, int $maxHeight, bool $centerTextVertically, float $lineSpacing = 1.35, string $strokeColor = '', int $strokeWidth = 0, bool $shadowEnabled = false, string $shadowColor = '#000000', int $shadowOffsetX = 4, int $shadowOffsetY = 4, float $shadowBlur = 3.0, float $shadowOpacity = 0.6)
 	{
 		// Pre-process text
 		$text = $this->preProcessText($text);
@@ -678,6 +684,68 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		imagealphablending($image, true);
+
+		// Render shadow (if enabled) onto a separate canvas, blur it, then composite onto $image
+		if ($shadowEnabled)
+		{
+			$shadowRGBA    = $this->hexToRGBA($shadowColor);
+			$gdAlpha       = (int) round((1.0 - $shadowOpacity) * 127);
+			$blurPasses    = max(1, (int) round($shadowBlur * 2.0));
+
+			// Compute yOffset and centerYOffset the same way as the fill-text block below
+			$boundingBoxShadow   = imagettfbbox($fontSize, 0, $font, $lines[0]['text']);
+			$yOffsetShadow       = -$boundingBoxShadow[7] + 1;
+			$centerYOffsetShadow = 0;
+
+			if ($centerTextVertically)
+			{
+				$centerYOffsetShadow = (int) ceil(($maxHeight - $textHeight) / 2.0);
+			}
+
+			// Create an isolated transparent canvas for the shadow
+			$shadowCanvas = imagecreatetruecolor($maxWidth + 100, $maxHeight + 100);
+			imagealphablending($shadowCanvas, false);
+			$shadowTransparent = imagecolorallocatealpha($shadowCanvas, 0, 0, 0, 127);
+			imagefilledrectangle($shadowCanvas, 0, 0, $maxWidth + 100, $maxHeight + 100, $shadowTransparent);
+			imagealphablending($shadowCanvas, true);
+
+			$shadowColorResource = imagecolorallocatealpha(
+				$shadowCanvas,
+				$shadowRGBA[0],
+				$shadowRGBA[1],
+				$shadowRGBA[2],
+				$gdAlpha
+			);
+
+			foreach ($lines as $line)
+			{
+				$x1Shadow = (int) (50 + $line['x'] + $strokeWidth);
+				$y1Shadow = (int) (50 + $line['y'] + $centerYOffsetShadow + $strokeWidth);
+
+				imagettftext(
+					$shadowCanvas,
+					$fontSize,
+					0,
+					$x1Shadow + $shadowOffsetX,
+					$y1Shadow + (int) $yOffsetShadow + $shadowOffsetY,
+					$shadowColorResource,
+					$font,
+					$line['text']
+				);
+			}
+
+			// Blur the shadow canvas
+			for ($i = 0; $i < $blurPasses; $i++)
+			{
+				imagefilter($shadowCanvas, IMG_FILTER_GAUSSIAN_BLUR);
+			}
+
+			// Composite the blurred shadow onto the main canvas
+			imagealphablending($image, true);
+			imagecopy($image, $shadowCanvas, 0, 0, 0, 0, $maxWidth + 100, $maxHeight + 100);
+
+			imagedestroy($shadowCanvas);
+		}
 
 		// Render stroke if specified
 		if (!empty($strokeColor) && $strokeWidth > 0)

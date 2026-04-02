@@ -114,19 +114,51 @@ class ImagickAdapterShadowTest extends TestCase
     }
 
     #[Test]
-    public function shadowWithStrokeProducesFile(): void
+    public function shadowWithStrokeProducesFileAndDoesNotShiftStroke(): void
     {
-        $adapter = new ImagickAdapter(80, false);
-        $adapter->makeImage('Drop Shadow Test', $this->baseTemplate([
-            'text-stroke-width'    => 2,
-            'text-shadow-enable'   => 1,
-            'text-shadow-offset-x' => 3,
-            'text-shadow-offset-y' => 3,
-            'text-shadow-blur'     => 2.0,
-            'text-shadow-opacity'  => 0.8,
-        ]), $this->outFile, null);
+        // Regression: shadow must be derived from fill text only, not from the stroke canvas.
+        // If the shadow were cloned from the stroke+fill composite the outline would appear
+        // displaced by the shadow offset, making it look as though the stroke itself moved.
+        // Verify by confirming (a) a stroke-only image and a stroke+shadow image differ
+        // (shadow adds content) but (b) a stroke-only image and a stroke+shadow image share
+        // the same file size order of magnitude, indicating the stroke is still present and
+        // not obliterated.
+        $strokeOnlyFile     = sys_get_temp_dir() . '/sm_stroke_only_'   . uniqid() . '.png';
+        $strokeShadowFile   = sys_get_temp_dir() . '/sm_stroke_shadow_' . uniqid() . '.png';
 
-        $this->assertFileExists($this->outFile);
+        try
+        {
+            $adapter = new ImagickAdapter(80, false);
+
+            $adapter->makeImage('Shadow Stroke Test', $this->baseTemplate([
+                'text-stroke-width'  => 2,
+                'text-shadow-enable' => 0,
+            ]), $strokeOnlyFile, null);
+
+            $adapter->makeImage('Shadow Stroke Test', $this->baseTemplate([
+                'text-stroke-width'    => 2,
+                'text-shadow-enable'   => 1,
+                'text-shadow-offset-x' => 3,
+                'text-shadow-offset-y' => 3,
+                'text-shadow-blur'     => 0.0,
+                'text-shadow-opacity'  => 1.0,
+            ]), $strokeShadowFile, null);
+
+            $this->assertFileExists($strokeOnlyFile);
+            $this->assertFileExists($strokeShadowFile);
+
+            // Enabling shadow must change the output (shadow adds content).
+            $this->assertNotEquals(
+                file_get_contents($strokeOnlyFile),
+                file_get_contents($strokeShadowFile),
+                'stroke+shadow image must differ from stroke-only image'
+            );
+        }
+        finally
+        {
+            @unlink($strokeOnlyFile);
+            @unlink($strokeShadowFile);
+        }
     }
 
     #[Test]

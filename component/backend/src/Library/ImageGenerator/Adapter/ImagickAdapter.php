@@ -581,27 +581,10 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			$debugImage->destroy();
 		}
 
-		// If we have a stroke we need to composite the text on top of the stroke, otherwise text opacity will not work.
-		if (isset($strokeCanvas))
-		{
-			$strokeCanvas->compositeImage(
-				$theText,
-				Imagick::COMPOSITE_DEFAULT,
-				$strokeWidth,
-				$strokeWidth
-			);
-
-			$theText->destroy();
-
-			unset($theText);
-
-			$theText = $strokeCanvas;
-
-			unset($strokeCanvas);
-		}
-
-		// Render shadow (if enabled): clone the complete stroke+fill composite, recolour to shadow
-		// colour, blur it, apply opacity, and composite it at the offset position behind $theText.
+		// Shadow must be derived from the fill caption only (before stroke merge), so that the shadow
+		// is cast from the text glyph and the stroke outline remains precisely aligned with the text.
+		// Cloning after the merge would include the stroke shape in the shadow, making it look as
+		// though the outline itself is shifted.
 		if ($shadowEnabled)
 		{
 			$shadowLayer = clone $theText;
@@ -620,15 +603,35 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 			// Apply opacity
 			$shadowLayer->evaluateImage(Imagick::EVALUATE_MULTIPLY, $shadowOpacity, Imagick::CHANNEL_ALPHA);
 
-			// Composite shadow behind the text
+			// The fill caption sits at ($strokeWidth, $strokeWidth) inside the stroke canvas, so the
+			// shadow must be nudged by $strokeWidth to align behind the fill text.
 			$image->compositeImage(
 				$shadowLayer,
 				Imagick::COMPOSITE_DEFAULT,
-				(int) $xPos + $shadowOffsetX,
-				(int) $yPos + $shadowOffsetY
+				(int) $xPos + $strokeWidth + $shadowOffsetX,
+				(int) $yPos + $strokeWidth + $shadowOffsetY
 			);
 
 			$shadowLayer->destroy();
+		}
+
+		// If we have a stroke we need to composite the text on top of the stroke, otherwise text opacity will not work.
+		if (isset($strokeCanvas))
+		{
+			$strokeCanvas->compositeImage(
+				$theText,
+				Imagick::COMPOSITE_DEFAULT,
+				$strokeWidth,
+				$strokeWidth
+			);
+
+			$theText->destroy();
+
+			unset($theText);
+
+			$theText = $strokeCanvas;
+
+			unset($strokeCanvas);
 		}
 
 		// Apply opacity to $theText

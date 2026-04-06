@@ -111,7 +111,14 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 
 		if ($cParams->get('debuglink', 0))
 		{
-			$this->preparePreviewButton();
+			$allowedAccessLevel   = (int) $cParams->get('fepreview_accesslevel', 3);
+			$user                 = $this->getApplication()->getIdentity();
+			$authorisedViewLevels = $user?->getAuthorisedViewLevels() ?? [];
+
+			if (in_array($allowedAccessLevel, $authorisedViewLevels, true))
+			{
+				$this->preparePreviewButton();
+			}
 		}
 	}
 

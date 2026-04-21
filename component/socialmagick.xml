@@ -8,13 +8,13 @@
 
 <extension type="component" method="upgrade">
     <name>com_socialmagick</name>
-    <creationDate>2026-03-23</creationDate>
+    <creationDate>2026-04-21</creationDate>
     <author>Nicholas K. Dionysopoulos</author>
     <authorEmail>nicholas@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>
     <copyright>Copyright (c)2025-2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
     <license>GNU GPL v3 or later</license>
-    <version>3.0.1</version>
+    <version>3.0.2</version>
     <description>COM_SOCIALMAGICK_XML_DESCRIPTION</description>
     <namespace path="src">Akeeba\Component\SocialMagick</namespace>
 

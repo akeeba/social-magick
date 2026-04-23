@@ -1,4 +1,8 @@
 <?php die(); ?>
+SocialMagick 3.0.3
+--------------------------------------------------------------------------------
+~ [LOW] Year typo in PostgreSQL update SQL filename (1.0.0-20210-02-23.sql → 1.0.0-2021-02-23.sql) caused schema integrity warnings on Joomla 6
+
 SocialMagick 3.0.2
 --------------------------------------------------------------------------------
 + Optional text drop shadow for overlay text (colour, X/Y offset, blur, opacity)

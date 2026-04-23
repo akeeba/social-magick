@@ -14,7 +14,7 @@
     <authorUrl>https://www.akeeba.com</authorUrl>
     <copyright>Copyright (c)2025-2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
     <license>GNU GPL v3 or later</license>
-    <version>3.0.2</version>
+    <version>3.0.3</version>
     <description>COM_SOCIALMAGICK_XML_DESCRIPTION</description>
     <namespace path="src">Akeeba\Component\SocialMagick</namespace>
 

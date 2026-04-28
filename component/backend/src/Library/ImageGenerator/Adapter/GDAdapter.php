@@ -36,7 +36,6 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 			'imagefilledrectangle',
 			'imagerectangle',
 			'imagecopy',
-			'imagedestroy',
 			'imagesavealpha',
 			'imagepng',
 			'imagejpeg',
@@ -189,7 +188,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 
 		$imageData = @ob_get_clean();
 
-		imagedestroy($image);
+		$image = null;
 
 		if (!file_put_contents($outFile, $imageData))
 		{
@@ -277,15 +276,13 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 
 		imagealphablending($extraCanvas, true);
 		imagecopy($extraCanvas, $tmpImg, $imgX, $imgY, 0, 0, $tmpWidth, $tmpHeight);
-		imagedestroy($tmpImg);
+		$tmpImg = null;
 
 		if ($template['image-z'] == 'under')
 		{
 			// Copy $image OVER $extraCanvas
 			imagealphablending($extraCanvas, true);
 			imagecopy($extraCanvas, $image, 0, 0, 0, 0, $templateWidth, $templateHeight);
-			imagedestroy($image);
-
 			$image = $extraCanvas;
 		}
 		else
@@ -293,7 +290,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 			// Copy $extraCanvas OVER image
 			imagealphablending($image, true);
 			imagecopy($image, $extraCanvas, 0, 0, 0, 0, $templateWidth, $templateHeight);
-			imagedestroy($extraCanvas);
+			$extraCanvas = null;
 		}
 
 		return $image;
@@ -443,7 +440,6 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		imagefilledrectangle($newImage, 0, 0, (int) $resizeWidth, (int) $resizeHeight, (int) $transparent);
 
 		imagecopyresampled($newImage, $image, 0, 0, 0, 0, (int) $resizeWidth, (int) $resizeHeight, $oldWidth, $oldHeight);
-		imagedestroy($image);
 		$image = $newImage;
 		unset($newImage);
 
@@ -490,7 +486,6 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		imagecopyresampled($newImage, $image, 0, 0, $sourceX, $sourceY, $newWidth, $newHeight, $newWidth, $newHeight);
-		imagedestroy($image);
 		$image = $newImage;
 		unset($newImage);
 
@@ -572,7 +567,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		imagealphablending($image, true);
 		imagealphablending($textImage, true);
 		imagecopy($image, $textImage, $textOffsetX, $textOffsetY, 0, 0, $textImageWidth + 100, $textImageHeight + 100);
-		imagedestroy($textImage);
+		$textImage = null;
 	}
 
 	/**
@@ -775,13 +770,13 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 				}
 			}
 
-			imagedestroy($maskCanvas);
+			$maskCanvas = null;
 
 			// Step 4 – composite the shadow onto the main canvas.
 			imagealphablending($image, true);
 			imagecopy($image, $shadowCanvas, 0, 0, 0, 0, $canvasW, $canvasH);
 
-			imagedestroy($shadowCanvas);
+			$shadowCanvas = null;
 		}
 
 		// Render stroke if specified
@@ -1267,7 +1262,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 			$alpha = (int) round($intensity * 100);
 			imagecopymerge($image, $grayscaleImage, 0, 0, 0, 0, $width, $height, $alpha);
 
-			imagedestroy($grayscaleImage);
+			$grayscaleImage = null;
 		}
 	}
 
@@ -1313,7 +1308,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 			$alpha = (int) round($intensity * 100);
 			imagecopymerge($image, $sepiaImage, 0, 0, 0, 0, $width, $height, $alpha);
 
-			imagedestroy($sepiaImage);
+			$sepiaImage = null;
 		}
 	}
 
@@ -1364,7 +1359,6 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		// Replace original image with the new one
-		imagedestroy($image);
 		$image = $newImage;
 	}
 

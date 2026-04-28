@@ -40,7 +40,6 @@ final class GDAdapter extends AbstractAdapter
 			'imagefilledrectangle',
 			'imagerectangle',
 			'imagecopy',
-			'imagedestroy',
 			'imagesavealpha',
 			'imagepng',
 			'imagejpeg',
@@ -62,11 +61,6 @@ final class GDAdapter extends AbstractAdapter
 		if (!is_resource($this->imageResource))
 		{
 			return;
-		}
-
-		if ($this->freeImageOnObjectDestruction)
-		{
-			@imagedestroy($this->imageResource);
 		}
 
 		$this->imageResource = null;
@@ -167,11 +161,6 @@ final class GDAdapter extends AbstractAdapter
 		$tempImage = imagecreatetruecolor($this->width, $this->height);
 
 		imagecopyresampled($tempImage, $this->imageResource, 0, 0, 0, 0, $this->width, $this->height, imagesx($this->imageResource), imagesy($this->imageResource));
-
-		if ($this->freeImageOnObjectDestruction)
-		{
-			imagedestroy($this->imageResource);
-		}
 
 		$this->imageResource                = $tempImage;
 

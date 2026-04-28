@@ -508,7 +508,7 @@ final class MediaProviderHelper
 
 			$outputImageData = ob_get_clean();
 
-			imagedestroy($image);
+			$image = null;
 
 			return $outputImageData;
 		}
@@ -530,8 +530,7 @@ final class MediaProviderHelper
 	private function hasPhpGd(): bool
 	{
 		return function_exists('imagecreatefromstring')
-			&& function_exists('imagepng')
-			&& function_exists('imagedestroy');
+			&& function_exists('imagepng');
 	}
 
 	/**

@@ -29,5 +29,17 @@
     <languages folder="language">
         <language tag="en-GB">en-GB/plg_task_socialmagick.sys.ini</language>
         <language tag="en-GB">en-GB/plg_task_socialmagick.ini</language>
+        <language tag="el-GR">el-GR/plg_task_socialmagick.sys.ini</language>
+        <language tag="el-GR">el-GR/plg_task_socialmagick.ini</language>
+        <language tag="fr-FR">fr-FR/plg_task_socialmagick.sys.ini</language>
+        <language tag="fr-FR">fr-FR/plg_task_socialmagick.ini</language>
+        <language tag="de-DE">de-DE/plg_task_socialmagick.sys.ini</language>
+        <language tag="de-DE">de-DE/plg_task_socialmagick.ini</language>
+        <language tag="es-ES">es-ES/plg_task_socialmagick.sys.ini</language>
+        <language tag="es-ES">es-ES/plg_task_socialmagick.ini</language>
+        <language tag="it-IT">it-IT/plg_task_socialmagick.sys.ini</language>
+        <language tag="it-IT">it-IT/plg_task_socialmagick.ini</language>
+        <language tag="pt-PT">pt-PT/plg_task_socialmagick.sys.ini</language>
+        <language tag="pt-PT">pt-PT/plg_task_socialmagick.ini</language>
     </languages>
 </extension>

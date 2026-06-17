@@ -40,6 +40,18 @@
         <languages folder="backend/language">
             <language tag="en-GB">en-GB/com_socialmagick.ini</language>
             <language tag="en-GB">en-GB/com_socialmagick.sys.ini</language>
+            <language tag="el-GR">el-GR/com_socialmagick.ini</language>
+            <language tag="el-GR">el-GR/com_socialmagick.sys.ini</language>
+            <language tag="fr-FR">fr-FR/com_socialmagick.ini</language>
+            <language tag="fr-FR">fr-FR/com_socialmagick.sys.ini</language>
+            <language tag="de-DE">de-DE/com_socialmagick.ini</language>
+            <language tag="de-DE">de-DE/com_socialmagick.sys.ini</language>
+            <language tag="es-ES">es-ES/com_socialmagick.ini</language>
+            <language tag="es-ES">es-ES/com_socialmagick.sys.ini</language>
+            <language tag="it-IT">it-IT/com_socialmagick.ini</language>
+            <language tag="it-IT">it-IT/com_socialmagick.sys.ini</language>
+            <language tag="pt-PT">pt-PT/com_socialmagick.ini</language>
+            <language tag="pt-PT">pt-PT/com_socialmagick.sys.ini</language>
         </languages>
 
     </administration>

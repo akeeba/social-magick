@@ -91,7 +91,7 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 		$parametersRetriever = $this->getParamsRetriever();
 		$imageGenerator      = $this->getImageGenerator();
 		$activeMenuItem      = $this->getApplication()->getMenu()->getActive();
-		$input               = $this->getApplication()->input;
+		$input               = $this->getApplication()->getInput();
 		$ogTagsHelper        = new OGTagsHelper($this->getApplication());
 
 		// Get the applicable parameters

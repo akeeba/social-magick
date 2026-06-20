@@ -262,7 +262,7 @@ final class Articles extends AbstractPlugin
 			'id'     => $isNew ? 0 : $articleId,
 		]);
 
-		$postData = $this->getApplication()->input->post->get('jform');
+		$postData = $this->getApplication()->getInput()->post->get('jform');
 		$postData = is_array($postData) ? $postData : [];
 		$smData = $postData['socialmagick'] ?? [];
 		$smData = is_array($smData) ? $smData : [];

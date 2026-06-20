@@ -251,6 +251,10 @@ class CacheCleaner
 		/**
 		 * At this point the $app variable is not an object or is something I can't use. Does the Joomla Factory still
 		 * has the legacy static method getConfig() to get the application configuration? If so, use it.
+		 *
+		 * Note: On Joomla 7.0 Factory::getConfig() throws unless the backward-compatibility plugin is enabled. This is
+		 * intentionally a last-resort fallback that is both method_exists()-guarded and wrapped in try/catch, so it
+		 * stays 7.0-safe. Do not "simplify" it away.
 		 */
 		if (method_exists(Factory::class, 'getConfig'))
 		{

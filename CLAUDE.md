@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**SocialMagick** is a Joomla 5.3+ extension that automatically generates OpenGraph images for website content. It superimposes text and graphics over image/colour backgrounds using GD or ImageMagick. The extension is a package containing a backend component, a system plugin, a task scheduler plugin, and three content-type plugins (articles, categories, menus).
+**SocialMagick** is a Joomla 5.4–7.0 extension that automatically generates OpenGraph images for website content. It superimposes text and graphics over image/colour backgrounds using GD or ImageMagick. The extension is a package containing a backend component, a system plugin, a task scheduler plugin, and three content-type plugins (articles, categories, menus).
 
-**Requirements**: PHP 8.1+, Joomla 5.3+, ext-imagick or ext-gd.
+**Requirements**: PHP 8.1+, Joomla 5.4 to 7.0 inclusive, ext-imagick or ext-gd.
+
+> **Joomla version band:** The minimum is Joomla 5.4, not 4.4. The plugins rely on the strongly-typed event classes (e.g. `Joomla\CMS\Event\Application\AfterInitialiseEvent`) that only exist from Joomla 5.0 onward, so a 4.4 target is not feasible without removing the typed-event architecture. Always read application input with `$app->getInput()` (the `$app->input` magic property is removed in Joomla 7.0).
 
 ## Build System
 

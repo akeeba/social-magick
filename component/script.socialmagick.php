@@ -33,7 +33,7 @@ class Pkg_SocialmagickInstallerScript extends InstallerScript
 
 	protected $minimumPhp = '8.1.0';
 
-	protected $minimumJoomla = '5.3.0';
+	protected $minimumJoomla = '5.4.0';
 
 	/**
 	 * Called after any type of installation / uninstallation action.

@@ -11,6 +11,7 @@ use Akeeba\Plugin\System\SocialMagick\Extension\SocialMagick;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
@@ -22,20 +23,18 @@ return new class implements ServiceProviderInterface {
 		$container->set(
 			PluginInterface::class,
 			function (Container $container) {
-				$config  = (array) PluginHelper::getPlugin('system', 'socialmagick');
-
-				if (version_compare(JVERSION, '5.999.999', 'gt'))
-				{
-					$plugin  = new SocialMagick($config);
-				}
-				else
-				{
-					$subject = $container->get(DispatcherInterface::class);
-					$plugin  = new SocialMagick($subject, $config);
-				}
+				$config     = (array) PluginHelper::getPlugin('system', 'socialmagick');
+				$dispatcher = $container->get(DispatcherInterface::class);
+				$plugin     = version_compare(JVERSION, '5.4.0', 'gt')
+					? new SocialMagick($config)
+					: new SocialMagick($dispatcher, $config);
 
 				$plugin->setApplication(Factory::getApplication());
-				$plugin->setDatabase($container->get(DatabaseInterface::class));
+
+				if ($plugin instanceof DatabaseAwareInterface)
+				{
+					$plugin->setDatabase($container->get(DatabaseInterface::class));
+				}
 
 				return $plugin;
 			}

@@ -12,9 +12,11 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
+use Joomla\Event\DispatcherInterface;
 
 return new class implements ServiceProviderInterface {
 	public function register(Container $container)
@@ -28,8 +30,11 @@ return new class implements ServiceProviderInterface {
 		$container->set(
 			PluginInterface::class,
 			function (Container $container) {
-				$config  = (array) PluginHelper::getPlugin('socialmagick', 'categories');
-				$plugin  = new Categories($config);
+				$config     = (array) PluginHelper::getPlugin('socialmagick', 'categories');
+				$dispatcher = $container->get(DispatcherInterface::class);
+				$plugin     = version_compare(JVERSION, '5.4.0', 'gt')
+					? new Categories($config)
+					: new Categories($dispatcher, $config);
 
 				$plugin->setApplication(Factory::getApplication());
 				$plugin->setDatabase($container->get(DatabaseInterface::class));

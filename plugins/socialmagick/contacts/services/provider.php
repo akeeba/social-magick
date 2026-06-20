@@ -15,6 +15,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
+use Joomla\Event\DispatcherInterface;
 
 return new class implements ServiceProviderInterface {
 	public function register(Container $container)
@@ -28,8 +29,11 @@ return new class implements ServiceProviderInterface {
 		$container->set(
 			PluginInterface::class,
 			function (Container $container) {
-				$config  = (array) PluginHelper::getPlugin('socialmagick', 'contacts');
-				$plugin  = new Contacts($config);
+				$config     = (array) PluginHelper::getPlugin('socialmagick', 'contacts');
+				$dispatcher = $container->get(DispatcherInterface::class);
+				$plugin     = version_compare(JVERSION, '5.4.0', 'gt')
+					? new Contacts($config)
+					: new Contacts($dispatcher, $config);
 
 				$plugin->setApplication(Factory::getApplication());
 				$plugin->setDatabase($container->get(DatabaseInterface::class));

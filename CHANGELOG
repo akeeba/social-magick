@@ -1,4 +1,11 @@
 <?php die(); ?>
+SocialMagick 3.0.4
+--------------------------------------------------------------------------------
+# [HIGH] Fatal error when generating OpenGraph images (template ID type mismatch)
+! Joomla 7.0 forward-compatibility; minimum supported Joomla version is now 5.4
++ Machine translations for el-GR, fr-FR, de-DE, es-ES, it-IT, pt-PT
+~ [LOW] Correct American English spellings to British English in en-GB language file
+
 SocialMagick 3.0.3
 --------------------------------------------------------------------------------
 ~ [LOW] Year typo in PostgreSQL update SQL filename (1.0.0-20210-02-23.sql → 1.0.0-2021-02-23.sql) caused schema integrity warnings on Joomla 6

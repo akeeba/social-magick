@@ -157,8 +157,9 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 *
 	 * @since   1.0.0
 	 */
-	public function applyOGImage(string $text, int $templateId, ?string $extraImage = null, bool $force = false): void
+	public function applyOGImage(string $text, int|string $templateId, ?string $extraImage = null, bool $force = false): void
 	{
+		$templateId = (int) $templateId;
 		// Don't try if the server requirements are not met
 		if (!$this->isAvailable())
 		{
@@ -281,8 +282,9 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 * @return  array
 	 * @since   3.0.0
 	 */
-	public function getTemplateOptions(int $templateId): array
+	public function getTemplateOptions(int|string $templateId): array
 	{
+		$templateId = (int) $templateId;
 		return array_merge([
 			'base-image'           => '',
 			'template-w'           => 1200,
@@ -328,8 +330,9 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 * @throws Exception
 	 * @since   3.0.0
 	 */
-	public function getAutoImage(int $articleId, string $text, int $templateId, ?string $extraImage): ?string
+	public function getAutoImage(int $articleId, string $text, int|string $templateId, ?string $extraImage): ?string
 	{
+		$templateId = (int) $templateId;
 		// Get some Joomla settings, and the component's options
 		$app            = Factory::getApplication();
 		$secret         = $app->get('secret', '');

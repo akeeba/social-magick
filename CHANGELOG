@@ -1,6 +1,7 @@
 <?php die(); ?>
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------
++ Extra Image: option to fall back to the Static Image when the chosen Extra Image Source produces no usable image
 # [HIGH] Fatal error when generating OpenGraph images (template ID type mismatch)
 ! Joomla 7.0 forward-compatibility; minimum supported Joomla version is now 5.4
 + Machine translations for el-GR, fr-FR, de-DE, es-ES, it-IT, pt-PT

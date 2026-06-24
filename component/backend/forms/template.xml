@@ -171,13 +171,27 @@
         />
 
         <field
+                name="static_image_fallback"
+                type="radio"
+                layout="joomla.form.field.radio.switcher"
+                label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_STATIC_IMAGE_FALLBACK_LABEL"
+                description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_STATIC_IMAGE_FALLBACK_DESC"
+                class="btn-group btn-group-yesno"
+                default="0"
+                showon="use-article-image:1[AND]image_source!:none[AND]image_source!:static"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field
                 name="static_image"
                 type="media"
                 label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_STATIC_IMAGE_LABEL"
                 description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_STATIC_IMAGE_DESC"
                 hide_none="1"
                 default=""
-                showon="image_source:static[AND]use-article-image!:0"
+                showon="image_source:static[OR]static_image_fallback:1"
         />
 
         <field

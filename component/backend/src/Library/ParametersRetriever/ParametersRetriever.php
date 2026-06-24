@@ -382,6 +382,12 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		$results = $this->application->getDispatcher()->dispatch($event->getName(), $event)['result'] ?: [];
 		$image   = array_reduce($results, fn($carry, $result) => $carry ?? $result, null);
 
+		// Fall back to the Static Image if the chosen source produced no usable image and the fallback is enabled.
+		if (empty($image) && ($params['static_image_fallback'] ?? 0) && !empty($staticImage))
+		{
+			return $staticImage;
+		}
+
 		return $image;
 	}
 }

@@ -1816,6 +1816,18 @@ php_value post_max_size 10M
         your site load <emphasis>much</emphasis> faster.</para>
       </tip>
 
+      <para>The <guilabel>Fall back to Static Image</guilabel> option appears
+      whenever the <guilabel>Extra Image Source</guilabel> is set to anything
+      other than <option>None</option> or <option>Static Image</option>. When
+      enabled, it reveals the <guilabel>Static Image</guilabel> option and uses
+      that image as the Extra Image whenever the chosen Extra Image Source does
+      not produce a usable image. For example, with an Extra Image Source of
+      <option>Full Article, or Intro Image</option> a piece of content which
+      has neither a Full Article Image nor an Intro Image would normally result
+      in no Extra Image being added; with this option enabled the Static Image
+      is used instead, ensuring every generated OpenGraph image has an Extra
+      Image.</para>
+
       <para>The <guilabel>Static Image</guilabel> option allows you to define
       an image on your site to use as the Extra Image Source. The image you
       select must be <emphasis role="bold">an image file stored on your web

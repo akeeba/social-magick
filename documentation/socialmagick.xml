@@ -50,7 +50,7 @@
       put the content sharing your link in front of people.</para>
 
       <para>All you need to do on your side is create templates which tell
-      SocialMagick how to use any combination of a color background, the
+      SocialMagick how to use any combination of a colour background, the
       article / category images, and your item / page title to generate an
       OpenGraph image.</para>
     </section>
@@ -127,7 +127,7 @@
 
       <para>The <code>socialmagick</code> plugins allow SocialMagick's system
       plugin to integrate with core and third party components. For example,
-      the <guilabel>SocialMagick - Menus</guilabel> plugin allows SocialMagick
+      the <guilabel>SocialMagick – Menu Items</guilabel> plugin allows SocialMagick
       to integrate with Joomla menu items. It is necessary to display the
       OpenGraph tab in menu items, and for SocialMagick to be able to override
       OpenGraph options with those explicitly set in the menu item.</para>
@@ -157,7 +157,7 @@
       categories, and the base set.</para>
 
       <para>The most specific level is the <emphasis role="bold">menu
-      item</emphasis>. THe menu item options override the options set in the
+      item</emphasis>. The menu item options override the options set in the
       content item, the content item's category, the category's parent
       categories, and the base set.</para>
 
@@ -213,7 +213,7 @@
       <title>Installing Akeeba SocialMagick</title>
 
       <para>Installing <application>Akeeba SocialMagick</application> is no
-      different than installing any other <trademark
+      different from installing any other <trademark
       class="registered">Joomla!</trademark> extension on your site. You can
       read the complete instructions for installing Joomla! extensions on the
       <link xlink:href="https://docs.joomla.org/Installing_an_extension"
@@ -359,7 +359,7 @@
           the server</bridgehead>
 
           <para>The installation packages of our extensions are rather big,
-          approaching 2Mb for the Professional versions. Many server have a
+          approaching 2Mb for the Professional versions. Many servers have a
           maximum file upload size or a maximum POST request size which is too
           small – typically around 2MB – for our software to install. The best
           solution is to ask your host to set the following in the server's
@@ -410,7 +410,7 @@ php_value post_max_size 10M
           come up with the unhelpful and disorienting "Install path does not
           exist" error message.</para>
 
-          <para>Solution: ask your host to enabled the GZip and ZIP extensions
+          <para>Solution: ask your host to enable the GZip and ZIP extensions
           in PHP. Furthermore, ask them to make sure that they are not
           blocking the functionality of these extensions e.g. by using
           <code>disable_functions</code> or <code>disable_classes</code> in
@@ -421,9 +421,9 @@ php_value post_max_size 10M
           <code>gzdeflate</code> and <code>gzdecode</code> for ostensible
           "security reasons". First of all Joomla! WILL NOT work properly when
           any of these functions is unavailable. Moreover and despite what
-          your host tells you, disabling this functions does not increase your
-          site's security in any conceivable way. If your host denies to
-          unblock these functions please take your site to a different host
+          your host tells you, disabling these functions does not increase
+          your site's security in any conceivable way. If your host refuses
+          to unblock these functions please take your site to a different host
           that understands how server security really works.</para>
 
           <bridgehead>"Unable to write entry" or "Unable to create
@@ -483,8 +483,8 @@ php_value post_max_size 10M
               <para>The block count. Please remember that computer permanent
               storage cannot be allocated with a single byte granularity. It
               is allocated in blocks, typically 4KB to 32KB each. Think of it
-              as an apartment building where everyone gets the same size ,
-              four bedroom apartment regardless of whether they are single or
+              as an apartment building where everyone gets the same size,
+              four-bedroom apartment regardless of whether they are single or
               a family of seven with a dog and two cats. This means that small
               files, whose size is nominally under one block, will occupy at
               least one block. Your host counts the disk space usage by the
@@ -521,7 +521,7 @@ php_value post_max_size 10M
           link on this page at the bottom of every page of our site.</para>
 
           <para>Please remember that the PHP version your site is using may be
-          different than the PHP version your host reports in their hosting
+          different from the PHP version your host reports in their hosting
           control panel. If unsure, please refer to Joomla's System
           Information page. If you need to upgrade your PHP version please
           consult your host. The exact method to do that varies by
@@ -995,8 +995,8 @@ php_value post_max_size 10M
             version of our software.</para>
 
             <para>If our software does not appear on that list you will need
-            to click on Rebuild. Watch out, though! Joomla has a bug. When
-            using Rebuild <emphasis role="bold">removes</emphasis> all
+            to click on Rebuild. Watch out, though! Joomla has a bug. Using
+            Rebuild <emphasis role="bold">removes</emphasis> all
             Download IDs and Download Keys from all installed extensions on
             your site and will cause extension installation to fail. You will
             also need to follow the instructions under <link
@@ -1082,7 +1082,7 @@ php_value post_max_size 10M
         <para><bridgehead>Using your Download IDs on your clients'
         sites</bridgehead></para>
 
-        <para>Our software license allows you to use your Download IDs on the
+        <para>Our software licence allows you to use your Download IDs on the
         sites of your clients. However, you must tell your clients
         that:</para>
 
@@ -1112,13 +1112,13 @@ php_value post_max_size 10M
         <para>If you are no longer administering a site where you have entered
         a Download ID you must revoke or regenerate that Download ID. You need
         to do the same if you believe that your Download ID is being used by
-        third parties in an unauthorized manner. Please note that unauthorized
+        third parties in an unauthorised manner. Please note that unauthorised
         use of Download IDs could have consequences with regards to your
         subscription with us.</para>
 
         <bridgehead>Finding your Download ID</bridgehead>
 
-        <para>Download IDs come in two flavors, your main Download ID and
+        <para>Download IDs come in two flavours, your main Download ID and
         Add-on Download IDs.</para>
 
         <para>You can find your main Download ID in the <link
@@ -1230,7 +1230,7 @@ php_value post_max_size 10M
       extension.</para>
 
       <warning>
-        <para>Uninstalling Akeeba SocialMagick will delete your templates, any
+        <para>Uninstalling Akeeba SocialMagick will delete your templates, and
         any generated OpenGraph images. There is no further confirmation. This
         process is <emphasis role="bold">IRREVERSIBLE</emphasis>. If you lose
         your settings and images by uninstalling Akeeba SocialMagick we cannot
@@ -1350,7 +1350,7 @@ php_value post_max_size 10M
       <itemizedlist>
         <listitem>
           <para><option>Alipazani</option>. Portrait image, with the focus
-          towards the top-right of the image.</para>
+          towards the top-left of the image.</para>
         </listitem>
 
         <listitem>
@@ -1427,7 +1427,7 @@ php_value post_max_size 10M
 
       <para>The recommended size for each platform is different depending on
       where the image is used. That said, a size of 1200 by 640 pixels is a
-      good size and the correct aspect ration for most if not all use cases.
+      good size and the correct aspect ratio for most if not all use cases.
       That's why it is set as the default for built-in and new
       templates.</para>
     </section>
@@ -1561,11 +1561,11 @@ php_value post_max_size 10M
 
         <itemizedlist>
           <listitem>
-            <para>Base background colour: #5cb0c9</para>
+            <para>Base Background Colour: #5cb0c9</para>
           </listitem>
 
           <listitem>
-            <para>Background colour opacity: 27</para>
+            <para>Background Colour Opacity: 27</para>
           </listitem>
 
           <listitem>
@@ -1591,7 +1591,7 @@ php_value post_max_size 10M
 
         <itemizedlist>
           <listitem>
-            <para>Background colour opacity: 0</para>
+            <para>Background Colour Opacity: 0</para>
           </listitem>
 
           <listitem>
@@ -1610,7 +1610,7 @@ php_value post_max_size 10M
       <title>Colour</title>
 
       <para>As noted in the previous section, the colour layer is just that:
-      an entire layer filled with a specific color defined by the
+      an entire layer filled with a specific colour defined by the
       <guilabel>Base Background Colour</guilabel> option and the
       <guilabel>Background Colour Opacity</guilabel>.</para>
 
@@ -1624,7 +1624,7 @@ php_value post_max_size 10M
       behind the colour which is layer 2). If you do not use an underlay Extra
       Image and have an opacity lower than 100% the background of your image
       will be semitransparent. This may be problematic, as you cannot control
-      which background color it will be rendered on. Most sites render images
+      which background colour it will be rendered on. Most sites render images
       over a white background, but some may do that against a darker
       colour.</para>
     </section>
@@ -1708,7 +1708,7 @@ php_value post_max_size 10M
       <itemizedlist>
         <listitem>
           <para><option>None</option>. No Extra Image will be used. This is
-          different than setting Add An Extra Image to No in that this Extra
+          different from setting Add an Extra Image to No in that this Extra
           Image Source option CAN be overridden in categories, content items,
           and menu items.</para>
         </listitem>
@@ -1768,8 +1768,8 @@ php_value post_max_size 10M
       </itemizedlist>
 
       <important>
-        <para>SocialMagic has a plugin system for integrating with Joomla core
-        and and third party extensions content. The appropriate integration
+        <para>SocialMagick has a plugin system for integrating with Joomla core
+        and third party extensions content. The appropriate integration
         plugin is used depending on the content being displayed on your site
         when the OpenGraph image is being generated. For example, if you are
         displaying a category blog for core content (articles) the
@@ -1779,8 +1779,8 @@ php_value post_max_size 10M
         have different meanings depending on the integration plugin being
         used. In the example above, Custom Field refers to a category field,
         whereas both Intro Image and Full Article Image both refer to the
-        category's Image field. Conversely, if you are click on an article
-        displayed in the category blog the SocialMagick - Articles integration
+        category's Image field. Conversely, if you click on an article
+        displayed in the category blog the SocialMagick – Articles integration
         plugin is used, in which case the Custom Field refers to an article
         field, and the Intro Image and Full Article Image refer to the
         respective fields in the article.</para>
@@ -1981,9 +1981,9 @@ php_value post_max_size 10M
 
         <listitem>
           <para><option>Centre Point</option>. The Extra Image is placed on
-          the template surface so that the Extra Image's dead center
+          the template surface so that the Extra Image's dead centre
           (horizontally and vertically) point coincides with the template's
-          dead center point.</para>
+          dead centre point.</para>
         </listitem>
 
         <listitem>
@@ -2156,7 +2156,7 @@ php_value post_max_size 10M
         This is always set at the category, content item, or menu item level.
         The template only tells SocialMagick whether and how to render overlay
         text. It does not tell it what to text to render. This is quite
-        different than the Extra Image tab which defines both the source, and
+        different from the Extra Image tab which defines both the source, and
         the rendering options.</para>
       </note>
 
@@ -2169,7 +2169,7 @@ php_value post_max_size 10M
       If you would like to use different fonts, upload the corresponding
       TrueType font files into the
       <code>plugins/system/socialmagick/fonts</code> directory of your site.
-      Kindly note that you are solely responsible for adhering to the license
+      Kindly note that you are solely responsible for adhering to the licence
       of the font you are using. Some fonts may be free for use on the web,
       but not for use in images – even if automatically generated ones. The
       Open Sans font is a thoroughly Open Source font, without any
@@ -2265,7 +2265,7 @@ php_value post_max_size 10M
       options.</para>
 
       <para>The positioning of the text box on the horizontal and vertical
-      axis can either be centered, or positioned exactly as a number of pixels
+      axis can either be centred, or positioned exactly as a number of pixels
       measured from the edge of the image.</para>
 
       <para>Enabling <guilabel>Centre text vertically?</guilabel> (default)
@@ -2290,8 +2290,8 @@ php_value post_max_size 10M
 
       <para>Disabling <guilabel>Centre text horizontally?</guilabel> will
       position the text box on the horizontal axis so that its left edge
-      coincides with the image's left edge. Use the <guilabel>Pixels from the
-      Left</guilabel> option to move the text box towards the right of the
+      coincides with the image's left edge. Use the <guilabel>Pixels from Left
+      Edge</guilabel> option to move the text box towards the right of the
       image.</para>
 
       <bridgehead>Text fit and truncation</bridgehead>
@@ -2517,7 +2517,7 @@ php_value post_max_size 10M
             the OpenGraph description. You can override this in categories,
             articles, and menu items. If this is disabled, SocialMagick will
             instead use the Meta Description set up in the currently used menu
-            item. Please note that in if you have a Category List or Category
+            item. Please note that if you have a Category List or Category
             Blog menu item and click on an article this category view menu
             item will be used by Joomla <emphasis>even if you have a different
             menu item for the specific article you clicked on</emphasis>. This
@@ -2535,7 +2535,7 @@ php_value post_max_size 10M
         <para>All users who belong to the Super User group are NOT limited by
         the options in this tab. Super User accounts can always see the
         OpenGraph tab. The reason is that Super Users in Joomla have, by
-        definition, all privileges explicitly Allowed to them, i.e. the should
+        definition, all privileges explicitly Allowed to them, i.e. they should
         and can do anything and everything on the site.</para>
       </note>
 
@@ -2616,7 +2616,7 @@ php_value post_max_size 10M
           <term>Extra Image Source</term>
 
           <listitem>
-            <para>The default Extra Image source for Joomla article categoris.
+            <para>The default Extra Image source for Joomla article categories.
             This can be overridden at the category, and menu item level. The
             available options are:</para>
 
@@ -2695,7 +2695,7 @@ php_value post_max_size 10M
         <para>All users who belong to the Super User group are NOT limited by
         the options in this tab. Super User accounts can always see the
         OpenGraph tab. The reason is that Super Users in Joomla have, by
-        definition, all privileges explicitly Allowed to them, i.e. the should
+        definition, all privileges explicitly Allowed to them, i.e. they should
         and can do anything and everything on the site.</para>
       </note>
 
@@ -2716,7 +2716,7 @@ php_value post_max_size 10M
             <para>If this is empty, any user who can edit an article category
             will see the OpenGraph tab. Otherwise, only users belonging to one
             or more of the groups specified here –or one of their child
-            groups– will be see that tab.</para>
+            groups– will be able to see that tab.</para>
           </listitem>
         </varlistentry>
       </variablelist>
@@ -2777,7 +2777,7 @@ php_value post_max_size 10M
         <para>All users who belong to the Super User group are NOT limited by
         the options in this tab. Super User accounts can always see the
         OpenGraph tab. The reason is that Super Users in Joomla have, by
-        definition, all privileges explicitly Allowed to them, i.e. the should
+        definition, all privileges explicitly Allowed to them, i.e. they should
         and can do anything and everything on the site.</para>
       </note>
 
@@ -2855,7 +2855,7 @@ php_value post_max_size 10M
         <para>All users who belong to the Super User group are NOT limited by
         the options in this tab. Super User accounts can always see the
         OpenGraph tab. The reason is that Super Users in Joomla have, by
-        definition, all privileges explicitly Allowed to them, i.e. the should
+        definition, all privileges explicitly Allowed to them, i.e. they should
         and can do anything and everything on the site.</para>
       </note>
 
@@ -2867,7 +2867,7 @@ php_value post_max_size 10M
             <para>If this is empty, any user who can edit a contact category
             will see the OpenGraph tab. Otherwise, only users belonging to one
             or more of the groups specified here –or one of their child
-            groups– will be see that tab. Super Users are not limited by this
+            groups– will be able to see that tab. Super Users are not limited by this
             setting.</para>
           </listitem>
         </varlistentry>
@@ -2900,10 +2900,10 @@ php_value post_max_size 10M
     <section xml:id="component-options">
       <title>Component options</title>
 
-      <para>The SocialMagic component includes a number of
+      <para>The SocialMagick component includes a number of
       <guilabel>Options</guilabel> which control its default behaviour. The
       options under the <guilabel>Basic</guilabel> and <guilabel>OpenGraph
-      Tags</guilabel> tabs can be overridden at the category, content item,
+      tags</guilabel> tabs can be overridden at the category, content item,
       and menu item level.</para>
 
       <para><guilabel>Basic</guilabel></para>
@@ -2961,7 +2961,7 @@ php_value post_max_size 10M
           <term>OpenGraph Title</term>
 
           <listitem>
-            <para>Tells SocialMagic which text to use when setting the
+            <para>Tells SocialMagick which text to use when setting the
             <code>og:title</code> property in the HTML document. This
             communicates the title of the current page to social media sites.
             Setting this to No disables this feature.</para>
@@ -2972,7 +2972,7 @@ php_value post_max_size 10M
           <term>OpenGraph Description</term>
 
           <listitem>
-            <para>Tells SocialMagic which text to use when setting the
+            <para>Tells SocialMagick which text to use when setting the
             <code>og:description</code> property in the HTML document. This
             communicates the summary (description) of the current page to
             social media sites. Setting this to No disables this
@@ -2984,7 +2984,7 @@ php_value post_max_size 10M
           <term>OpenGraph URL</term>
 
           <listitem>
-            <para>Tells SocialMagic whether to set the <code>og:url</code>
+            <para>Tells SocialMagick whether to set the <code>og:url</code>
             property in the HTML document. This communicates the URL of the
             current page to social media sites. This property is largely
             redundant for Joomla! sites. It only serves to satisfy OpenGraph
@@ -3004,7 +3004,7 @@ php_value post_max_size 10M
           <term>OpenGraph Site Name</term>
 
           <listitem>
-            <para>Tells SocialMagic whether to set the
+            <para>Tells SocialMagick whether to set the
             <code>og:site_name</code> property in the HTML document. This
             communicates the name of the site to social media sites.</para>
           </listitem>
@@ -3681,7 +3681,7 @@ php_value post_max_size 10M
     <section xml:id="debug-text-layout">
       <title>Debug text layout</title>
 
-      <para>When you are designing a template one of the hardest concept to
+      <para>When you are designing a template one of the hardest concepts to
       wrap your head around is how text is rendered. That's because of the
       number of variables involved: font, font size, the size of the text box,
       its positioning on the page, aligning the text, and how the text gets
@@ -3880,7 +3880,7 @@ php_value post_max_size 10M
       the image URL from it, and open it in another browser tab. That's a lot
       of work.</para>
 
-      <para>Instead, you can enabled the Frontend Preview option in the
+      <para>Instead, you can enable the Frontend Preview option in the
       component's <guibutton>Options</guibutton> page.</para>
 
       <tip>
@@ -3937,7 +3937,7 @@ php_value post_max_size 10M
           and <emphasis>should</emphasis> be the URL you see in your browser
           in most cases. Please note that the URL will never include the page
           fragment (<code>#something</code>), as this information is not
-          communicated by the browser to the server,</para>
+          communicated by the browser to the server.</para>
         </listitem>
 
         <listitem>
@@ -3966,14 +3966,14 @@ php_value post_max_size 10M
       manipulate text and numbers. For PHP to manipulate image data it needs
       an extension designed for that installed and enabled.</para>
 
-      <para>The two extensions PHP can use to manipulate image date are
+      <para>The two extensions PHP can use to manipulate image data are
       <code>imagick</code> and <code>gd</code>.</para>
 
       <para>The <code>gd</code> extension integrates the venerable GD library
       with PHP. This is one of the oldest continuously developed image data
       manipulation libraries, first created in 1987. However, it is also the
       most limited of the two. It's slower. It does not support colour
-      profiles, leading to images rendered with colors which appear to be
+      profiles, leading to images rendered with colours which appear to be
       either washed out or with too much contrast compared to what your
       browser renders, especially when your image source is digital photos. It
       does not support SVG files; it can only manage raster (bitmap) files. It
@@ -4166,7 +4166,7 @@ php_value post_max_size 10M
         <para><bridgehead>Local hosting (MAMP, XAMPP, WAMPServer,
         etc)</bridgehead></para>
 
-        <para>Local server packages such as MAMP, XAMP, WAMPServer etc
+        <para>Local server packages such as MAMP, XAMPP, WAMPServer etc
         typically do not come with the <code>imagick</code> extension
         preinstalled. You will need to either copy its DLL files (Windows), or
         compile it (macOS, Linux).</para>
@@ -4333,7 +4333,7 @@ Additional .ini files parsed:      /etc/php/conf.d/99-nicholas.ini,
 
       <para>Second, as long as you publish the <guilabel>Task -
       SocialMagick</guilabel> plugin you can use Joomla's Scheduled Tasks
-      feature to create a scheduled task of the <guilabel>SocialMagick –
+      feature to create a scheduled task of the <guilabel>SocialMagick -
       Delete Obsolete Images</guilabel> type to automatically delete images
       older than a specific amount of time, ranging from 1 minute to 1 year.
       To set this up:</para>
@@ -4355,13 +4355,13 @@ Additional .ini files parsed:      /etc/php/conf.d/99-nicholas.ini,
 
         <listitem>
           <para>Click <guibutton>New</guibutton>. In the task type list, find
-          and select <guilabel>SocialMagick – Delete Obsolete
+          and select <guilabel>SocialMagick - Delete Obsolete
           Images</guilabel>.</para>
         </listitem>
 
         <listitem>
-          <para>Under <guilabel>Task Parameters</guilabel>, set <guilabel>Delete
-          Images Older Than</guilabel> to the minimum age an image must have
+          <para>Under <guilabel>Task Parameters</guilabel>, set <guilabel>Older
+          Than</guilabel> to the minimum age an image must have
           before it is eligible for deletion. The available options range from
           1 minute to 1 year. The default is 1 week.</para>
         </listitem>

@@ -7,6 +7,8 @@
 
 namespace Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever;
 
+defined('_JEXEC') || die;
+
 trait ExtraImageFetchTrait
 {
 	/**

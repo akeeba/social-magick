@@ -7,6 +7,8 @@
 
 namespace Akeeba\Component\SocialMagick\Administrator\Library\FileDistributor;
 
+defined('_JEXEC') || die;
+
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 

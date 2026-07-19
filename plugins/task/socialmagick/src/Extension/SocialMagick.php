@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\Task\SocialMagick\Extension;
 
+defined('_JEXEC') || die;
+
 use Akeeba\Component\SocialMagick\Administrator\Model\ImagesModel;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;

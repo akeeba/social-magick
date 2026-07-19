@@ -7,6 +7,8 @@
 
 namespace Akeeba\Component\SocialMagick\Administrator\Model;
 
+defined('_JEXEC') || die;
+
 use DateInterval;
 use DateTime;
 use Joomla\CMS\MVC\Model\BaseModel;

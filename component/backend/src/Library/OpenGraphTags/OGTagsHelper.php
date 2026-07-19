@@ -7,6 +7,8 @@
 
 namespace Akeeba\Component\SocialMagick\Administrator\Library\OpenGraphTags;
 
+defined('_JEXEC') || die;
+
 use Joomla\Application\ApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Document\HtmlDocument;

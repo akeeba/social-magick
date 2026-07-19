@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\SocialMagick\Extension\Feature;
 
+defined('_JEXEC') || die;
+
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\FormDataKeyEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\FormInjectedEvent;
 use Joomla\CMS\Form\Form;

@@ -5,6 +5,8 @@
  * @license   GNU General Public License version 3, or later
  */
 
+defined('_JEXEC') || die;
+
 use Joomla\CMS\Language\Text;
 
 /** @var $this \Akeeba\Component\SocialMagick\Administrator\View\Template\HtmlView */

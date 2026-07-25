@@ -13,7 +13,7 @@ This plugin allows you to automatically generate OpenGraph images for your site'
 
 This extension has the following minimum requirements:
 
-* Joomla 5.3 or later
+* Joomla 5.4 or later
 * PHP 8.1, 8.2, 8.3, or 8.4
 * The Imagick or GD PHP extension is installed and enabled. (If you're not sure how to do this, ask your host.)
 

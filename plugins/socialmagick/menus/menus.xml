@@ -7,8 +7,8 @@
 
 <extension type="plugin" group="socialmagick" method="upgrade">
     <name>PLG_SOCIALMAGICK_MENUS</name>
-    <version>3.0.3</version>
-    <creationDate>2026-06-01</creationDate>
+    <version>3.0.4</version>
+    <creationDate>2026-08-26</creationDate>
     <author>Akeeba Ltd</author>
     <authorEmail>no-reply@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>

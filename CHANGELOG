@@ -2,6 +2,7 @@
 SocialMagick 3.0.5
 --------------------------------------------------------------------------------
 ~ Post-installation cleanup now removes obsolete folders on case-insensitive filesystems (Windows, macOS)
+~ Errors thrown by custom upgrade handlers are now reported when Joomla's Debug Site setting is on
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

@@ -1,4 +1,8 @@
 <?php die(); ?>
+SocialMagick 3.0.5
+--------------------------------------------------------------------------------
+~ Post-installation cleanup now removes obsolete folders on case-insensitive filesystems (Windows, macOS)
+
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------
 ! Joomla 7.0 forward-compatibility; minimum supported Joomla version is now 5.4

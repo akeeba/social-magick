@@ -3,6 +3,7 @@ SocialMagick 3.0.5
 --------------------------------------------------------------------------------
 ~ Post-installation cleanup now removes obsolete folders on case-insensitive filesystems (Windows, macOS)
 ~ Errors thrown by custom upgrade handlers are now reported when Joomla's Debug Site setting is on
+~ Query construction now goes through Helper\DbQuery::create() instead of a repeated inline compatibility check
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

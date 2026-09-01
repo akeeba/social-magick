@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-> **Joomla version band:** The minimum is Joomla 5.4, not 4.4. The plugins rely on the strongly-typed event classes (e.g. `Joomla\CMS\Event\Application\AfterInitialiseEvent`) that only exist from Joomla 5.0 onward, so a 4.4 target is not feasible without removing the typed-event architecture. Always read application input with `$app->getInput()` (the `$app->input` magic property is removed in Joomla 7.0).
+> **Joomla version band:** 5.4 to 6.2 inclusive, not 4.4. The plugins rely on the strongly-typed event classes (e.g. `Joomla\CMS\Event\Application\AfterInitialiseEvent`) that only exist from Joomla 5.0 onward, so a 4.4 target is not feasible without removing the typed-event architecture. Always read application input with `$app->getInput()` (the `$app->input` magic property is removed in Joomla 7.0).
+>
+> **PHP version band:** 8.1 to 8.6 inclusive.
 
 ## Build System
 

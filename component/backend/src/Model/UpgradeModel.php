@@ -76,6 +76,7 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 		],
 		'folders' => [
 			// e.g. JPATH_ADMINISTRATOR . '/components/com_example/src/Foobar',
+			JPATH_ADMINISTRATOR . '/components/com_socialmagick/tmpl/common',
 		],
 	];
 

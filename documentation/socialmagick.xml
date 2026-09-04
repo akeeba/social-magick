@@ -63,6 +63,32 @@
       xmlns:xlink="http://www.w3.org/1999/xlink">Compatibility
       page</link>.</para>
 
+      <note>
+        <para>These version limits are <emphasis>actively enforced</emphasis>
+        by the software itself, not just documented. This is part of our
+        compliance with the European Union Cyber Resilience Act (EU CRA): we
+        can only vouch for the security of our software, and honour our
+        security risk assessment, within the specific PHP and Joomla versions
+        it was designed for.</para>
+
+        <para>If your site's PHP or Joomla version falls outside the range
+        supported by the installed version of SocialMagick, the component's
+        backend will refuse to run and will display a clear error message
+        telling you whether you need to upgrade PHP, upgrade Joomla, or
+        upgrade (or, rarely, downgrade) SocialMagick itself. All of
+        SocialMagick's plugins — the System plugin that injects the
+        OpenGraph tags, the per-content-type plugins (Articles, Categories,
+        Contacts, Contact Categories, Menus), and the Scheduled Task plugin
+        that removes old generated images — will simply not load at all in
+        an incompatible environment, with no error of their own; Joomla has
+        no way to explain <emphasis>why</emphasis> a plugin failed to load.
+        If OpenGraph images stop appearing, or a scheduled
+        <literal>socialmagick.removeoldimages</literal> task starts failing,
+        after a PHP or Joomla upgrade, check
+        <guimenu>Components</guimenu>, <guimenu>SocialMagick</guimenu> first
+        — it will tell you exactly what needs to be upgraded.</para>
+      </note>
+
       <para>Beyond that, you need to have installed and enabled either the
       <code>imagick</code> or <code>gd</code> extension in PHP. If you are not
       sure if this is the case, please check out <link

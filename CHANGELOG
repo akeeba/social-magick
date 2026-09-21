@@ -2,6 +2,7 @@
 SocialMagick 3.1.0
 --------------------------------------------------------------------------------
 ~ Declare the core.options permission so it can be granted per user group
+~ Cache cleaning now targets the single cache folder that every Joomla 4+ application shares
 ! PHP and Joomla minimum and maximum version compatibility is now enforced
 - Removed legacy error handler
 ! Declared and enforced supported version ceiling: PHP up to 8.6, Joomla! up to 6.2 (minimums unchanged at PHP 8.1 and Joomla! 5.4)

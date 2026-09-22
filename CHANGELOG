@@ -1,6 +1,7 @@
 <?php die(); ?>
 SocialMagick 3.1.0
 --------------------------------------------------------------------------------
+# When cleaning one cache failed, the remaining caches were not cleaned either
 ~ Declare the core.options permission so it can be granted per user group
 ~ Cache cleaning now targets the single cache folder that every Joomla 4+ application shares
 ! PHP and Joomla minimum and maximum version compatibility is now enforced

@@ -123,7 +123,7 @@ class HtmlView extends BaseHtmlView
 
 		$this->addToolbar();
 
-		if ($this->getCurrentUser()?->authorise('core.admin'))
+		if ($this->getCurrentUser()?->authorise('core.admin', 'com_socialmagick'))
 		{
 			Text::script('COM_SOCIALMAGICK_TEMPLATE_ERR_IMAGESIZE_NETWORK');
 			Text::script('COM_SOCIALMAGICK_TEMPLATE_ERR_IMAGESIZE_JSON');
@@ -186,7 +186,7 @@ class HtmlView extends BaseHtmlView
 			}
 		}
 
-		if ($user->authorise('core.admin'))
+		if ($user->authorise('core.admin', 'com_socialmagick'))
 		{
 			$toolbar->basicButton('purge', 'JTOOLBAR_PURGE_CACHE', 'templates.purge')
 				->listCheck(false);

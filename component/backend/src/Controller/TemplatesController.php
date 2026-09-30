@@ -21,6 +21,7 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\Router\Route;
+use Throwable;
 
 /**
  * MVC Controller for the Templates list view.
@@ -102,17 +103,20 @@ class TemplatesController extends AdminController
 
 		try
 		{
-			$image = json_encode($model->getPreviewImage($templateOptions, $text, $sampleImage, $textDebug));
+			$url = $model->getPreviewImage($templateOptions, $text, $sampleImage, $textDebug);
 		}
-		catch (Exception)
+		catch (Throwable)
 		{
-			$image = 'null';
+			// A failed preview is not an error worth a stack trace; the client shows a placeholder.
+			$url = null;
 		}
 
-		echo <<< JSON
-{"image": $image}
-JSON;
+		// Always answer with valid JSON: an explicit null, never the literal string NULL.
+		$this->app?->setHeader('Content-Type', 'application/json; charset=utf-8', true);
 
+		echo json_encode(['image' => $url]);
+
+		$this->app->close();
 	}
 
 	/**

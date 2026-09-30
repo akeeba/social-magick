@@ -8,6 +8,8 @@
 namespace Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\Adapter;
 
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\AdapterInterface as FaceDetectInterface;
+use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\AWS;
+use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\Google;
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones;
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones\Classifier\Classifier;
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones\ObjectDetector;
@@ -422,6 +424,21 @@ abstract class AbstractAdapter implements AdapterInterface
 	}
 
 	/**
+	 * The face detection methods selectable in the component options, mapped to their classes.
+	 *
+	 * A fixed map, not a namespace concatenation: the config value picks an entry here and can
+	 * never conjure an arbitrary class name for class_exists() to autoload (security.md L12).
+	 *
+	 * @var   array<string, class-string>
+	 * @since 3.1.0
+	 */
+	private const FACE_DETECT_CLASSES = [
+		'ViolaJones' => ViolaJones::class,
+		'Google'     => Google::class,
+		'AWS'        => AWS::class,
+	];
+
+	/**
 	 * Get the focus coordinates of the detected objects.
 	 *
 	 * The focus coordinates are the centre point across all detected objects.
@@ -434,10 +451,10 @@ abstract class AbstractAdapter implements AdapterInterface
 	protected function getObjectCoordinates($image): array
 	{
 		// Use the detector specified in the component's configuration.
-		$method = ComponentHelper::getParams('com_socialmagick')
-			->get('facedetect_method', 'ViolaJones') ?: 'ViolaJones';
+		$method = (string) (ComponentHelper::getParams('com_socialmagick')
+			->get('facedetect_method', 'ViolaJones') ?: 'ViolaJones');
 
-		$className = '\\Akeeba\\Component\\SocialMagick\\Administrator\\Library\\FaceDetect\\' . $method;
+		$className = self::FACE_DETECT_CLASSES[$method] ?? ViolaJones::class;
 
 		if (!class_exists($className) || !in_array(FaceDetectInterface::class, class_implements($className)))
 		{

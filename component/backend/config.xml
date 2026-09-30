@@ -269,7 +269,7 @@
                 label="COM_SOCIALMAGICK_CONFIG_FACEDETECT_METHOD_LABEL"
                 description="COM_SOCIALMAGICK_CONFIG_FACEDETECT_METHOD_DESC"
                 validate="options"
-                default="php"
+                default="ViolaJones"
         >
             <option value="ViolaJones">COM_SOCIALMAGICK_CONFIG_FACEDETECT_METHOD_OPT_VIOLAJONES</option>
             <option value="Google">COM_SOCIALMAGICK_CONFIG_FACEDETECT_METHOD_OPT_GOOGLE</option>

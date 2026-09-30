@@ -16,13 +16,36 @@ use Joomla\CMS\Uri\Uri;
  * @var ?string $description
  */
 
-$urlToDisplay = function (?string $url = null)
+/**
+ * The og:image value can be set by a template or a third-party extension; it goes into src/href
+ * attributes, so only http(s) URLs and relative values are admissible (security.md L8).
+ */
+$imageLink = (static function (?string $url): ?string
+{
+	if (empty($url))
+	{
+		return null;
+	}
+
+	$scheme = parse_url($url, PHP_URL_SCHEME);
+
+	if ($scheme !== null && !in_array(strtolower($scheme), ['http', 'https'], true))
+	{
+		return null;
+	}
+
+	return $url;
+})($imageLink ?? null);
+
+$e = static fn(?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+$urlToDisplay = function (?string $url = null) use ($e)
 {
 	$url ??= Uri::current();
 	$uri = Uri::getInstance($url);
 
 	$uriParts = explode('/', $uri->toString(['scheme', 'user', 'pass', 'host', 'port', 'path']));
-	$uriParts = array_map(fn($x) => htmlentities($x, encoding: 'UTF-8'), $uriParts);
+	$uriParts = array_map($e, $uriParts);
 	$urlForDisplay = implode('/<wbr>', $uriParts);
 
 	if ($uri->getQuery())
@@ -55,17 +78,17 @@ $urlToDisplay = function (?string $url = null)
 			</div>
 			<div class="plg_system_socialmagic_modal_body">
 
-				<a class="link-preview" href="<?= Uri::current() ?>" target="_blank">
+				<a class="link-preview" href="<?= $e(Uri::current()) ?>" target="_blank">
 					<div class="thumb" aria-hidden="true">
 						<?php if (!empty($imageLink)): ?>
-						<img src="<?= htmlentities($imageLink, encoding: 'utf8') ?>" alt="">
+						<img src="<?= $e($imageLink) ?>" alt="">
 						<?php endif; ?>
 					</div>
 					<div class="meta">
-						<span class="domain"><?= Uri::getInstance()->getHost() ?></span>
-						<h4 class="title"><?= htmlentities($title, encoding: 'utf8') ?></h4>
+						<span class="domain"><?= $e(Uri::getInstance()->getHost()) ?></span>
+						<h4 class="title"><?= $e($title) ?></h4>
 						<?php if (!empty($description)): ?>
-						<p class="excerpt"><?= htmlentities($description, encoding: 'utf8') ?></p>
+						<p class="excerpt"><?= $e($description) ?></p>
 						<?php endif; ?>
 					</div>
 				</a>
@@ -77,9 +100,11 @@ $urlToDisplay = function (?string $url = null)
 							<?= Text::_('PLG_SYSTEM_SOCIALMAGIC_PREVIEW_LBL_IMAGE') ?>
 						</th>
 						<td>
-							<a href="<?= htmlentities($imageLink, encoding: 'utf8') ?>" target="_blank">
+						<?php if (!empty($imageLink)): ?>
+							<a href="<?= $e($imageLink) ?>" target="_blank">
 								<?= $urlToDisplay($imageLink) ?>
 							</a>
+						<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
@@ -95,7 +120,7 @@ $urlToDisplay = function (?string $url = null)
 							<?= Text::_('PLG_SYSTEM_SOCIALMAGIC_PREVIEW_LBL_TITLE') ?>
 						</th>
 						<td>
-							<?= htmlentities($title, encoding: 'utf8') ?>
+							<?= $e($title) ?>
 						</td>
 					</tr>
 					<tr>
@@ -103,7 +128,7 @@ $urlToDisplay = function (?string $url = null)
 							<?= Text::_('PLG_SYSTEM_SOCIALMAGIC_PREVIEW_LBL_DESCRIPTION') ?>
 						</th>
 						<td>
-							<?= htmlentities($description, encoding: 'utf8') ?>
+							<?= $e($description) ?>
 						</td>
 					</tr>
 					</tbody>

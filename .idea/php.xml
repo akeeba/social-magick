@@ -19,9 +19,9 @@
       <path value="$PROJECT_DIR$/../../master/joomla5" />
       <path value="$USER_HOME$/Sites/boot5/configuration.php" />
       <path value="$PROJECT_DIR$/vendor/composer" />
+      <path value="$PROJECT_DIR$/vendor/joomla/string" />
       <path value="$PROJECT_DIR$/vendor/joomla/registry" />
       <path value="$PROJECT_DIR$/vendor/joomla/utilities" />
-      <path value="$PROJECT_DIR$/vendor/joomla/string" />
       <path value="$PROJECT_DIR$/vendor/symfony/deprecation-contracts" />
     </include_path>
   </component>

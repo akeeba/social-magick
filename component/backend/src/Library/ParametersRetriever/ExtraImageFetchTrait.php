@@ -9,6 +9,8 @@ namespace Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetrieve
 
 defined('_JEXEC') || die;
 
+use Throwable;
+
 trait ExtraImageFetchTrait
 {
 	/**
@@ -36,57 +38,103 @@ trait ExtraImageFetchTrait
 	/**
 	 * Gets an image from an item's custom fields.
 	 *
+	 * The administrator content models used to load the item do not populate `jcfields`, so the
+	 * field value is looked up directly in `#__fields_values` when the item carries no prepared
+	 * fields. A media-type custom field stores its file in a JSON `imagefile` key; older fields and
+	 * plain text fields store the path as-is. Either way the raw reference is returned for
+	 * ImageResolver to turn into something the renderers can safely consume.
+	 *
 	 * @param   object|null  $contentObject    The item which has the custom fields.
 	 * @param   string       $customFieldName  The name of the custom field.
+	 * @param   string       $context          The custom fields context, e.g. `com_content.article`.
 	 *
 	 * @return  string|null
+	 *
+	 * @since   3.0.0
 	 */
-	private function getImageFromCustomField(?object $contentObject, string $customFieldName): ?string
+	private function getImageFromCustomField(?object $contentObject, string $customFieldName, string $context): ?string
 	{
-		if (empty($contentObject))
+		if (empty($contentObject) || empty($customFieldName))
 		{
 			return null;
 		}
 
-		// Decode custom fields
-		$jcFields = $contentObject?->jcfields ?? [];
+		$rawValue = $this->getCustomFieldRawValue($contentObject, $customFieldName, $context);
+
+		if ($rawValue === null || $rawValue === '')
+		{
+			return null;
+		}
+
+		$value = @json_decode($rawValue, true);
+
+		if (is_array($value))
+		{
+			return trim($value['imagefile'] ?? '') ?: null;
+		}
+
+		return trim($rawValue) ?: null;
+	}
+
+	/**
+	 * Get a custom field's raw stored value for an item.
+	 *
+	 * Uses the item's `jcfields` when a content model populated them; otherwise reads
+	 * `#__fields_values` directly (this is the path taken for administrator-model items).
+	 *
+	 * @param   object  $contentObject    The item which has the custom fields.
+	 * @param   string  $customFieldName  The name of the custom field.
+	 * @param   string  $context          The custom fields context, e.g. `com_content.article`.
+	 *
+	 * @return  string|null
+	 *
+	 * @since   3.1.0
+	 */
+	private function getCustomFieldRawValue(object $contentObject, string $customFieldName, string $context): ?string
+	{
+		$jcFields = $contentObject->jcfields ?? [];
 
 		if (is_string($jcFields))
 		{
-			$jcFields = @json_decode($jcFields, true);
+			$jcFields = @json_decode($jcFields);
 		}
 
-		$jcFields = is_array($jcFields) ? $jcFields : [];
-
-		if (empty($jcFields) || empty($customFieldName))
+		foreach ((array) $jcFields as $fieldInfo)
 		{
-			return null;
-		}
-
-		foreach ($jcFields as $fieldInfo)
-		{
-			if ($fieldInfo->name != $customFieldName)
+			if (!is_object($fieldInfo) || ($fieldInfo->name ?? null) !== $customFieldName)
 			{
 				continue;
 			}
 
-			$rawvalue = $fieldInfo->rawvalue ?? '';
-			$value    = @json_decode($rawvalue, true);
+			$rawValue = $fieldInfo->rawvalue ?? ($fieldInfo->value ?? null);
 
-
-			if (empty($value) && is_string($rawvalue))
-			{
-				return $rawvalue;
-			}
-
-			if (empty($value) || !is_array($value))
-			{
-				return null;
-			}
-
-			return trim($value['imagefile'] ?? '') ?: null;
+			return is_scalar($rawValue) ? (string) $rawValue : null;
 		}
 
-		return null;
+		// The administrator content models do not run the fields preparation plugins, so jcfields is
+		// empty here: look the value up straight in the fields tables.
+		try
+		{
+			$db    = $this->getDatabase();
+			$query = $db->getQuery(true)
+				->select($db->quoteName('fv.value'))
+				->from($db->quoteName('#__fields_values', 'fv'))
+				->join(
+					'INNER',
+					$db->quoteName('#__fields', 'f'),
+					$db->quoteName('f.id') . ' = ' . $db->quoteName('fv.field_id')
+				)
+				->where($db->quoteName('f.context') . ' = ' . $db->quote($context))
+				->where($db->quoteName('f.name') . ' = ' . $db->quote($customFieldName))
+				->where($db->quoteName('fv.item_id') . ' = ' . $db->quote((string) ($contentObject->id ?? '')));
+
+			$value = $db->setQuery($query)->loadResult();
+		}
+		catch (Throwable)
+		{
+			return null;
+		}
+
+		return is_string($value) ? $value : null;
 	}
 }

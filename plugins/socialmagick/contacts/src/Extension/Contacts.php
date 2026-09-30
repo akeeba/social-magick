@@ -230,7 +230,7 @@ final class Contacts extends AbstractPlugin
 					?? $this->getExtraImage('intro', $contentObject);
 
 			case 'custom':
-				return $this->getImageFromCustomField($contentObject, $customFieldName ?? '');
+				return $this->getImageFromCustomField($contentObject, $customFieldName ?? '', 'com_contact.contact');
 		}
 	}
 

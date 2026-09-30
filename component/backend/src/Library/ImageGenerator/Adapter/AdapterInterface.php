@@ -7,6 +7,8 @@
 
 namespace Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\Adapter;
 
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ResolvedImage;
+
 defined('_JEXEC') || die();
 
 /**
@@ -27,14 +29,16 @@ interface AdapterInterface
 	/**
 	 * Generate an OpenGraph image based on a template and some simple parameters
 	 *
-	 * @param   string       $text        The text to render.
-	 * @param   array        $template    The template to apply.
-	 * @param   string       $outFile     Full filesystem path of the image file to be saved.
-	 * @param   string|null  $extraImage  Full filesystem path to an additional image to be layered.
+	 * @param   string             $text        The text to render.
+	 * @param   array              $template    The template to apply. Its `base-image` key, when set,
+	 *                                          carries a ResolvedImage instance.
+	 * @param   string             $outFile     Full filesystem path of the image file to be saved.
+	 * @param   ResolvedImage|null  $extraImage  An additional image to be layered, already resolved
+	 *                                           to a confined local path, a URL or a data URI.
 	 *
 	 * @since   1.0.0
 	 */
-	public function makeImage(string $text, array $template, string $outFile, ?string $extraImage): void;
+	public function makeImage(string $text, array $template, string $outFile, ?ResolvedImage $extraImage): void;
 
 	/**
 	 * Is this renderer supported on this server?

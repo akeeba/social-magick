@@ -81,6 +81,14 @@ final class ImageGenerator implements DatabaseAwareInterface
 	private AdapterInterface $renderer;
 
 	/**
+	 * Resolves template image references (the base image) to safe, renderer-ready values.
+	 *
+	 * @var   ImageResolver
+	 * @since 3.1.0
+	 */
+	private ImageResolver $imageResolver;
+
+	/**
 	 * Number of subfolder levels for generated images
 	 *
 	 * @var   int
@@ -106,9 +114,10 @@ final class ImageGenerator implements DatabaseAwareInterface
 	public function __construct(Registry $cParams, DatabaseInterface $db)
 	{
 		$this->setDatabase($db);
-		$this->devMode      = $cParams->get('devmode', 0) == 1;
-		$this->outputFolder = 'media/com_socialmagick/generated';
-		$this->imageType    = $cParams->get('imagetype', 'jpg') ?: 'jpg';
+		$this->devMode       = $cParams->get('devmode', 0) == 1;
+		$this->outputFolder  = 'media/com_socialmagick/generated';
+		$this->imageType     = $cParams->get('imagetype', 'jpg') ?: 'jpg';
+		$this->imageResolver = new ImageResolver();
 
 		// Make sure the output folder exists
 		if (!@is_dir($this->outputFolder))
@@ -148,16 +157,16 @@ final class ImageGenerator implements DatabaseAwareInterface
 	/**
 	 * Generates an OpenGraph image given set parameters, and sets appropriate meta tags.
 	 *
-	 * @param   string       $text        Text to overlay on the image.
-	 * @param   int          $templateId  Preset template ID.
-	 * @param   string|null  $extraImage  An additional image to layer below template.
-	 * @param   bool         $force       Should I override an already set OpenGraph image?
+	 * @param   string             $text        Text to overlay on the image.
+	 * @param   int                $templateId  Preset template ID.
+	 * @param   ResolvedImage|null  $extraImage  An additional image to layer below template.
+	 * @param   bool               $force       Should I override an already set OpenGraph image?
 	 *
 	 * @return  void
 	 *
 	 * @since   1.0.0
 	 */
-	public function applyOGImage(string $text, int|string $templateId, ?string $extraImage = null, bool $force = false): void
+	public function applyOGImage(string $text, int|string $templateId, ?ResolvedImage $extraImage = null, bool $force = false): void
 	{
 		$templateId = (int) $templateId;
 		// Don't try if the server requirements are not met
@@ -219,14 +228,14 @@ final class ImageGenerator implements DatabaseAwareInterface
 	/**
 	 * Try to generate, or get an already generated, OpenGraph image.
 	 *
-	 * @param   string       $text        Text to overlay on the image.
-	 * @param   int          $templateId  Preset template ID.
-	 * @param   string|null  $extraImage  An additional image to layer below template.
+	 * @param   string             $text        Text to overlay on the image.
+	 * @param   int                $templateId  Preset template ID.
+	 * @param   ResolvedImage|null  $extraImage  An additional image to layer below template.
 	 *
 	 * @return  array{imageURL: string|null, height: int|null, width: int|null}|null[]
 	 * @since   3.0.0
 	 */
-	public function createOGImage(string $text, int $templateId, ?string $extraImage = null): array
+	public function createOGImage(string $text, int $templateId, ?ResolvedImage $extraImage = null): array
 	{
 		// Try to generate (or get an already generated) image
 		try
@@ -320,17 +329,17 @@ final class ImageGenerator implements DatabaseAwareInterface
 	/**
 	 * Auto-generates an article image file using the OpenGraph image generator and return its Joomla! media URI.
 	 *
-	 * @param   int          $articleId
-	 * @param   string       $text        The text to render
-	 * @param   int          $templateId
-	 * @param   string|null  $extraImage  The location of the extra image to render
+	 * @param   int                 $articleId
+	 * @param   string              $text        The text to render
+	 * @param   int                 $templateId
+	 * @param   ResolvedImage|null  $extraImage  The resolved extra image to render
 	 *
 	 * @return  ?string  The Joomla! media URI of the created image; NULL on failure.
 	 *
 	 * @throws Exception
 	 * @since   3.0.0
 	 */
-	public function getAutoImage(int $articleId, string $text, int|string $templateId, ?string $extraImage): ?string
+	public function getAutoImage(int $articleId, string $text, int|string $templateId, ?ResolvedImage $extraImage): ?string
 	{
 		$templateId = (int) $templateId;
 		// Get some Joomla settings, and the component's options
@@ -355,7 +364,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 			$tempFile = tempnam($tempDir, 'aksmgk_') . '.' . $extension;
 
 			// Create the image into a temporary file.
-			$this->renderer->makeImage($text, $this->getTemplateOptions($templateId), $tempFile, $extraImage);
+			$this->renderer->makeImage($text, $this->resolveTemplateImages($this->getTemplateOptions($templateId)), $tempFile, $extraImage);
 
 			// Get the image data from the temporary file.
 			$fileData = @file_get_contents($tempFile);
@@ -391,18 +400,19 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 * The preview only needs to pass some sample text, the current form data cast as an array, and a sample image to
 	 * generate an image which can be used to preview the OpenGraph results. Simple, eh?
 	 *
-	 * @param   string       $text             The text to render
-	 * @param   array        $templateOptions  The options of the OpenGraph image template
-	 * @param   string|null  $extraImage       The location of the extra image to render
+	 * @param   string              $text             The text to render
+	 * @param   array               $templateOptions  The options of the OpenGraph image template
+	 * @param   ResolvedImage|null  $extraImage       The resolved extra image to render
 	 *
 	 * @return  array{imageURL: string, width: int, height: int}
 	 *
 	 * @since  1.0.0
 	 */
-	public function getOGImage(string $text, array $templateOptions, ?string $extraImage): array
+	public function getOGImage(string $text, array $templateOptions, ?ResolvedImage $extraImage): array
 	{
-		$templateWidth  = $templateOptions['template-w'] ?? 1200;
-		$templateHeight = $templateOptions['template-h'] ?? 630;
+		$templateOptions  = $this->resolveTemplateImages($templateOptions);
+		$templateWidth    = $templateOptions['template-w'] ?? 1200;
+		$templateHeight   = $templateOptions['template-h'] ?? 630;
 
 		// Get the generated image filename and URL
 		$outputFolder     = trim($this->outputFolder, '/\\');
@@ -410,7 +420,12 @@ final class ImageGenerator implements DatabaseAwareInterface
 		$filename         = Path::clean(sprintf("%s/%s/%s.%s",
 			JPATH_ROOT,
 			$outputFolder,
-			md5($text . serialize($templateOptions) . ($extraImage ?? '') . $this->renderer->getOptionsKey()),
+			md5(
+				$text
+				. serialize($templateOptions)
+				. ($extraImage === null ? '' : $extraImage->type . ':' . $extraImage->value)
+				. $this->renderer->getOptionsKey()
+			),
 			$this->imageType
 		));
 		$filename         = FileDistributor::ensureDistributed(dirname($filename), basename($filename), $this->folderLevels);
@@ -484,6 +499,35 @@ final class ImageGenerator implements DatabaseAwareInterface
 	public function setApplication(CMSApplication $app): void
 	{
 		$this->app = $app;
+	}
+
+	/**
+	 * Resolve the template's base image reference through the image resolver.
+	 *
+	 * The template options array keeps its shape; `base-image` becomes either NULL (no base image, or
+	 * the reference could not be resolved to a safe value) or a ResolvedImage instance the adapters
+	 * consume directly.
+	 *
+	 * @param   array  $templateOptions  The raw template options.
+	 *
+	 * @return  array
+	 *
+	 * @since   3.1.0
+	 */
+	private function resolveTemplateImages(array $templateOptions): array
+	{
+		$baseImage = $templateOptions['base-image'] ?? null;
+
+		if (!is_string($baseImage) || trim($baseImage) === '')
+		{
+			$templateOptions['base-image'] = null;
+
+			return $templateOptions;
+		}
+
+		$templateOptions['base-image'] = $this->imageResolver->resolve($baseImage);
+
+		return $templateOptions;
 	}
 
 	/**

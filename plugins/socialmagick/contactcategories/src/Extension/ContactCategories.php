@@ -260,7 +260,7 @@ final class ContactCategories extends AbstractPlugin
 				return $this->getImageFromItem($contentObject, 'params', 'image');
 
 			case 'custom':
-				return $this->getImageFromCustomField($contentObject, $customFieldName);
+				return $this->getImageFromCustomField($contentObject, $customFieldName, 'com_categories.category');
 		}
 	}
 

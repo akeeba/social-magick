@@ -11,7 +11,10 @@ use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\AdapterInterf
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones;
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones\Classifier\Classifier;
 use Akeeba\Component\SocialMagick\Administrator\Library\FaceDetect\ViolaJones\ObjectDetector;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ResolvedImage;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Http\HttpFactory;
+use Throwable;
 
 defined('_JEXEC') || die();
 
@@ -55,6 +58,106 @@ abstract class AbstractAdapter implements AdapterInterface
 		);
 	}
 
+
+	/**
+	 * The maximum number of bytes fetched from a remote URL or decoded from a data URI.
+	 *
+	 * @var   int
+	 * @since 3.1.0
+	 */
+	private const MAX_SOURCE_BYTES = 20971520;
+
+	/**
+	 * Turn a resolved image into raw image bytes, whatever its type.
+	 *
+	 * Local files are read from disk; data URIs are decoded; URLs are fetched over HTTP with a
+	 * timeout. Returns NULL when the bytes cannot be obtained.
+	 *
+	 * @param   ResolvedImage  $image  The resolved image.
+	 *
+	 * @return  string|null
+	 *
+	 * @since   3.1.0
+	 */
+	protected function resolvedImageToBlob(ResolvedImage $image): ?string
+	{
+		switch ($image->type)
+		{
+			case ResolvedImage::TYPE_LOCAL:
+				$data = @file_get_contents($image->value);
+
+				return $data === false ? null : $data;
+
+			case ResolvedImage::TYPE_DATA:
+				return $this->decodeDataUri($image->value);
+
+			case ResolvedImage::TYPE_URL:
+				return $this->fetchUrl($image->value);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Decode a data: URI into raw bytes.
+	 *
+	 * @param   string  $uri  The data URI (already allow-listed to a raster image MIME type).
+	 *
+	 * @return  string|null
+	 *
+	 * @since   3.1.0
+	 */
+	private function decodeDataUri(string $uri): ?string
+	{
+		$comma = strpos($uri, ',');
+
+		if ($comma === false)
+		{
+			return null;
+		}
+
+		$metadata = substr($uri, 5, $comma - 5);
+		$payload  = substr($uri, $comma + 1);
+
+		if (stripos($metadata, ';base64') !== false)
+		{
+			$data = base64_decode($payload, true);
+
+			return $data === false ? null : $data;
+		}
+
+		return rawurldecode($payload);
+	}
+
+	/**
+	 * Fetch an http(s) URL into memory, with a timeout and a size cap.
+	 *
+	 * @param   string  $url  The URL (already allow-listed to http/https by ImageResolver).
+	 *
+	 * @return  string|null
+	 *
+	 * @since   3.1.0
+	 */
+	private function fetchUrl(string $url): ?string
+	{
+		try
+		{
+			$response = HttpFactory::getHttp(['timeout' => 15])->get($url);
+
+			if ($response->code < 200 || $response->code >= 300)
+			{
+				return null;
+			}
+
+			$body = $response->body ?? '';
+
+			return strlen($body) > self::MAX_SOURCE_BYTES ? null : $body;
+		}
+		catch (Throwable)
+		{
+			return null;
+		}
+	}
 
 	/**
 	 * Pre-processes the text before rendering.

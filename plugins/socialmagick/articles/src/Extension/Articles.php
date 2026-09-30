@@ -384,7 +384,7 @@ final class Articles extends AbstractPlugin
 				return $this->getImageFromItem($contentObject, 'images', 'image_' . $imageSource);
 
 			case 'custom':
-				return $this->getImageFromCustomField($contentObject, $customFieldName ?? '');
+				return $this->getImageFromCustomField($contentObject, $customFieldName ?? '', 'com_content.article');
 		}
 	}
 

@@ -10,6 +10,7 @@ namespace Akeeba\Component\SocialMagick\Administrator\Model;
 \defined('_JEXEC') || die;
 
 use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGenerator;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageResolver;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\LegacyObjectTrait;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ModelCopyTrait;
 use Exception;
@@ -17,7 +18,6 @@ use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormFactoryInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -161,16 +161,16 @@ class TemplateModel extends AdminModel
 		$imageGenerator = new ImageGenerator($cParams, $db);
 
 		$text           ??= Text::_('COM_SOCIALMAGICK_TEMPLATE_LBL_PREVIEW_TEXT');
-		$extraImage     = JPATH_PUBLIC . '/media/com_socialmagick/images/examples/' . $sampleImage . '.jpg';
+		$imageResolver  = new ImageResolver();
+		$extraImage     = $imageResolver->resolve('media/com_socialmagick/images/examples/' . $sampleImage . '.jpg');
 
 		if ($templateParams['image_source'] === 'none')
 		{
-			$extraImage = '';
+			$extraImage = null;
 		}
 		elseif ($templateParams['image_source'] === 'static')
 		{
-			$extraImage = JPATH_ROOT . '/' .
-				urldecode(HTMLHelper::cleanImageURL($templateParams['static_image'])?->url ?? '') ?: '';
+			$extraImage = $imageResolver->resolve((string) ($templateParams['static_image'] ?? ''));
 		}
 
 		try

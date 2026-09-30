@@ -10,6 +10,8 @@ namespace Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetrieve
 defined('_JEXEC') || die();
 
 use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGenerator;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageResolver;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ResolvedImage;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemImageEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemParametersEvent;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemTitleEvent;
@@ -18,7 +20,6 @@ use Exception;
 use Joomla\Application\ApplicationInterface;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Menu\MenuItem;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Content\Administrator\Model\ArticleModel;
@@ -93,6 +94,14 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	private ArticleModel $articleModel;
 
 	/**
+	 * Resolves raw image references from item data and templates to safe, renderer-ready values.
+	 *
+	 * @var   ImageResolver
+	 * @since 3.1.0
+	 */
+	private ImageResolver $imageResolver;
+
+	/**
 	 * Public constructor
 	 *
 	 * @param   ApplicationInterface|CMSApplication  $application  The application we're running under
@@ -105,6 +114,8 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		$this->application = $application;
 
 		$this->setDatabase($database);
+
+		$this->imageResolver = new ImageResolver();
 	}
 
 	/**
@@ -180,6 +191,17 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		return $params;
 	}
 
+	/**
+	 * Get the arguments for generating the OpenGraph image for the current page.
+	 *
+	 * The `extraImage` element is no longer a raw path: it is a ResolvedImage instance (or NULL),
+	 * produced by ImageResolver from the raw item/template reference. The renderers only ever see
+	 * confined local paths or values they decode from bytes; they never parse a raw filename.
+	 *
+	 * @return  array{text: string, templateId: int, extraImage: ResolvedImage|null, force: bool}
+	 *
+	 * @since   3.0.0
+	 */
 	public function getOpenGraphImageGeneratorArguments(array $params, ?MenuItem $activeMenuItem = null, ?Input $input = null): array
 	{
 		global $socialMagickTemplate;
@@ -192,34 +214,12 @@ final class ParametersRetriever implements DatabaseAwareInterface
 		// Get the text to render.
 		$text = $this->getText($params, $activeMenuItem, $input);
 
-		// Get the extra image location
+		// Get the extra image, then resolve it to something the renderers can safely consume.
 		$cParams         = ComponentHelper::getParams('com_socialmagick');
 		$imageGenerator  = new ImageGenerator($cParams, $this->getDatabase());
 		$templateOptions = $imageGenerator->getTemplateOptions($templateId) ?: [];
 		$extraImage      = $this->getExtraImage(array_merge($params, $templateOptions), $activeMenuItem, $input);
-
-		// So, Joomla 4 adds some meta information to the image. Let's fix that.
-		if (!empty($extraImage) && (str_contains($extraImage, '?') || str_contains($extraImage, '#')))
-		{
-			$extraImage = urldecode(HTMLHelper::cleanImageURL($extraImage)->url ?? '');
-		}
-
-		$altImage = empty($extraImage) ? null : JPATH_PUBLIC . '/' . $extraImage;
-
-		if (!empty($extraImage) && (!@file_exists($extraImage) || !@is_readable($extraImage)))
-		{
-			$imageExists    = @file_exists($extraImage) && @is_readable($extraImage);
-			$altImageExists = @file_exists($altImage) && @is_readable($altImage);
-
-			if (!$imageExists && $altImageExists)
-			{
-				$extraImage = $altImage;
-			}
-			elseif (!$imageExists && !$altImageExists)
-			{
-				$extraImage = null;
-			}
-		}
+		$extraImage      = empty($extraImage) ? null : $this->imageResolver->resolve($extraImage);
 
 		return [
 			'text'       => $text,
@@ -342,7 +342,9 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	/**
 	 * Gets the additional image to apply to the article
 	 *
-	 * @return  string|null  The (hopefully relative) image path. NULL if no image is found or applicable.
+	 * @return  string|null  The raw image reference exactly as stored in the item or template, i.e.
+	 *                       before ImageResolver turns it into something the renderers can use.
+	 *                       NULL if no image is found or applicable.
 	 *
 	 * @since   3.0.0
 	 */

@@ -14,7 +14,7 @@ use Imagick;
 use ImagickDraw;
 use ImagickException;
 use ImagickPixel;
-use Joomla\CMS\HTML\HTMLHelper;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ResolvedImage;
 
 defined('_JEXEC') || die();
 
@@ -25,7 +25,7 @@ defined('_JEXEC') || die();
  */
 class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 {
-	public function makeImage(string $text, array $template, string $outFile, ?string $extraImage): void
+	public function makeImage(string $text, array $template, string $outFile, ?ResolvedImage $extraImage): void
 	{
 		/**
 		 * ***** !!! WARNING !!! ***** !!! DO NOT REMOVE THIS LINE !!!! *****
@@ -74,20 +74,9 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		// Overlay the base image
-		if ($template['base-image'] ?? null)
+		if (($template['base-image'] ?? null) instanceof ResolvedImage)
 		{
-			// So, Joomla 4 adds some crap to the image. Let's fix that.
-			$baseImage = $template['base-image'];
-
-			$imageInfo = HTMLHelper::_('cleanImageURL', $baseImage);
-			$baseImage = $imageInfo->url;
-
-			if (!@file_exists($baseImage))
-			{
-				$baseImage = JPATH_ROOT . '/' . $baseImage;
-			}
-
-			$tmpImg = $this->resize($baseImage, $templateWidth, $templateHeight);
+			$tmpImg = $this->resize($template['base-image'], $templateWidth, $templateHeight);
 			$imgX   = 0;
 			$imgY   = 0;
 
@@ -245,10 +234,11 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 	/**
 	 * Resize and crop an image
 	 *
-	 * @param   string   $src    The path to the original image.
-	 * @param   numeric  $new_w  New width, in pixels.
-	 * @param   numeric  $new_h  New height, in pixels.
-	 * @param   string   $focus  Focus of the image; default is center.
+	 * @param   ResolvedImage  $src    The resolved image to read (always decoded from bytes; Imagick
+	 *                                 never receives a filename to parse).
+	 * @param   numeric        $new_w  New width, in pixels.
+	 * @param   numeric        $new_h  New height, in pixels.
+	 * @param   string         $focus  Focus of the image; default is center.
 	 *
 	 * @return  Imagick
 	 *
@@ -257,7 +247,7 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 	 * @since   1.0.0
 	 */
 	private function resize(
-		string $src,
+		ResolvedImage $src,
 		int    $new_w,
 		int    $new_h,
 		string $focus = 'center',
@@ -267,7 +257,15 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 		int    $objectPadding = 0
 	): Imagick
 	{
-		$image = new Imagick($src);
+		$blob = $this->resolvedImageToBlob($src);
+
+		if ($blob === null)
+		{
+			throw new ImagickException(sprintf('Cannot read image source of type %s', $src->type));
+		}
+
+		$image = new Imagick();
+		$image->readImageBlob($blob);
 
 		/**
 		 * Set a transparent background for SVG files.
@@ -277,7 +275,7 @@ class ImagickAdapter extends AbstractAdapter implements AdapterInterface
 		 * during processing or conversion, explicitly setting the image's background color as transparent is
 		 * recommended.
 		 */
-		if (str_ends_with($src, '.svg'))
+		if ($src->type === ResolvedImage::TYPE_LOCAL && str_ends_with($src->value, '.svg'))
 		{
 			$image->setImageBackgroundColor(new ImagickPixel('transparent'));
 			$image->setImageAlphaChannel(Imagick::CHANNEL_ALPHA);

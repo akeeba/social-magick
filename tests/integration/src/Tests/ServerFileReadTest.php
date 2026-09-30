@@ -81,9 +81,18 @@ class ServerFileReadTest extends AbstractE2ETestCase
 			'Setup: Joomla did not store the image path, so there is nothing to test.'
 		);
 
-		// 2. A guest views it. The article is unpublished, but issue 1's Featured vector renders it
-		// anyway; an editor approving the article would expose it through the normal article view.
-		$leaked = $this->averageRed(['option' => 'com_content', 'view' => 'featured', 'id' => $id]);
+		// 2. An editor publishes the article (a stock, expected action), then a guest views it. Issue 1
+		// made the Featured vector render unpublished items; now that it is fixed the article view is
+		// the realistic path — and the Author's absolute path is still sitting in the images field.
+		$this->db()->query('UPDATE #__content SET state = 1 WHERE id = ?', [$id]);
+
+		$query   = [
+			'option' => 'com_content',
+			'view'   => 'article',
+			'id'     => $id,
+			'catid'  => $this->fixture('categories', 'public'),
+		];
+		$leaked  = $this->averageRed($query);
 
 		// 3. Control: the same article with a path that does not exist.
 		$this->db()->query(
@@ -91,7 +100,7 @@ class ServerFileReadTest extends AbstractE2ETestCase
 			[json_encode(['image_fulltext' => self::PRIVATE_DIR . '/missing.png']), $id]
 		);
 
-		$control = $this->averageRed(['option' => 'com_content', 'view' => 'featured', 'id' => $id]);
+		$control = $this->averageRed($query);
 
 		$this->assertOrKnownIssue(
 			$leaked - $control < 15,

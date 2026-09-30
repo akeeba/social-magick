@@ -11,7 +11,7 @@ namespace Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\Ada
 
 defined('_JEXEC') || die();
 
-use Joomla\CMS\HTML\HTMLHelper;
+use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ResolvedImage;
 
 /**
  * An OpenGraph image renderer using the GD library
@@ -49,7 +49,7 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 	}
 
 	/** @inheritDoc */
-	public function makeImage(string $text, array $template, string $outFile, ?string $extraImage): void
+	public function makeImage(string $text, array $template, string $outFile, ?ResolvedImage $extraImage): void
 	{
 		// Get the template's dimensions
 		$templateWidth  = $template['template-w'] ?? 1200;
@@ -78,27 +78,21 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		imagealphablending($image, true);
 
 		// Get the base image (resized image file or solid color image)
-		if ($template['base-image'] ?? null)
+		if (($template['base-image'] ?? null) instanceof ResolvedImage)
 		{
-			// Joomla 4 append infomration to the image after either a question mark OR a hash sign. Let's fix that.
-			$baseImage = $template['base-image'];
+			$loaded = $this->loadResolvedImage($template['base-image']);
 
-			$imageInfo = HTMLHelper::_('cleanImageURL', $baseImage);
-			$baseImage = $imageInfo->url;
-
-			if (!@file_exists($baseImage))
+			if ($loaded !== null)
 			{
-				$baseImage = JPATH_ROOT . '/' . $baseImage;
+				[$baseImage, $baseImageWidth, $baseImageHeight] = $loaded;
+				$baseImage = $this->resizeImage($baseImage, $baseImageWidth, $baseImageHeight, $templateWidth, $templateHeight);
+
+				$this->applyImageEffects($baseImage, $template, 'base-image-');
+
+				imagealphablending($image, true);
+				imagecopy($image, $baseImage, 0, 0, 0, 0, $templateWidth, $templateHeight);
+				imagealphablending($image, false);
 			}
-
-			[$baseImage, $baseImageWidth, $baseImageHeight] = $this->loadImageFile($baseImage);
-			$baseImage = $this->resizeImage($baseImage, $baseImageWidth, $baseImageHeight, $templateWidth, $templateHeight);
-
-			$this->applyImageEffects($baseImage, $template, 'base-image-');
-
-			imagealphablending($image, true);
-			imagecopy($image, $baseImage, 0, 0, 0, 0, $templateWidth, $templateHeight);
-			imagealphablending($image, false);
 		}
 
 		// Layer an extra image, if necessary
@@ -199,34 +193,31 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 	/**
 	 * Resize and blend an extra image (if applicable) over/under the provided $image resource
 	 *
-	 * @param   resource     $image           GD image resource. The extra image is blended over or under it.
-	 * @param   string|null  $extraImagePath  Full filesystem path of the image to blend over/under $image.
-	 * @param   array        $template        The SocialMagick template which defines the blending options.
+	 * @param   resource             $image           GD image resource. The extra image is blended over or under it.
+	 * @param   ResolvedImage|null   $extraImage      The resolved extra image to blend over/under $image.
+	 * @param   array                $template        The SocialMagick template which defines the blending options.
 	 *
 	 * @return  resource  The resulting image resource
 	 *
 	 * @since   1.0.0
 	 */
-	private function layerExtraImage($image, ?string $extraImagePath, array $template)
+	private function layerExtraImage($image, ?ResolvedImage $extraImage, array $template)
 	{
-		// If we don't have an image, it doesn't exist or is unreadable return the original image unmodified
-		if (empty($extraImagePath))
+		// If we don't have an image we can't load it returns the original image unmodified
+		if (empty($extraImage))
 		{
 			return $image;
 		}
 
-		if (!@file_exists($extraImagePath))
-		{
-			$extraImagePath = JPATH_ROOT . '/' . $extraImagePath;
-		}
+		$loaded = $this->loadResolvedImage($extraImage);
 
-		if (!@file_exists($extraImagePath) || !@is_file($extraImagePath) || !@is_readable($extraImagePath))
+		if ($loaded === null)
 		{
 			return $image;
 		}
 
 		// Load the image
-		[$tmpImg, $width, $height] = $this->loadImageFile($extraImagePath);
+		[$tmpImg, $width, $height] = $loaded;
 
 
 		// Create a transparent canvas
@@ -294,6 +285,54 @@ class GDAdapter extends AbstractAdapter implements AdapterInterface
 		}
 
 		return $image;
+	}
+
+	/**
+	 * Load a resolved image into a GD image and get its dimensions.
+	 *
+	 * Local files are decoded by path; URLs and data URIs are fetched/decoded into memory first.
+	 * Returns NULL when the image cannot be obtained at all.
+	 *
+	 * @param   ResolvedImage  $source  The resolved image.
+	 *
+	 * @return  array|null  [$image, $width, $height]
+	 *
+	 * @since   3.1.0
+	 */
+	private function loadResolvedImage(ResolvedImage $source): ?array
+	{
+		if ($source->type === ResolvedImage::TYPE_LOCAL)
+		{
+			if (!@file_exists($source->value) || !@is_file($source->value) || !@is_readable($source->value))
+			{
+				return null;
+			}
+
+			return $this->loadImageFile($source->value);
+		}
+
+		$blob = $this->resolvedImageToBlob($source);
+
+		if ($blob === null)
+		{
+			return null;
+		}
+
+		$info = @getimagesizefromstring($blob);
+
+		if ($info === false)
+		{
+			return null;
+		}
+
+		$image = @imagecreatefromstring($blob);
+
+		if ($image === false)
+		{
+			return null;
+		}
+
+		return [$image, $info[0], $info[1]];
 	}
 
 	/**

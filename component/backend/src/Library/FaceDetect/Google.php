@@ -49,7 +49,7 @@ class Google implements AdapterInterface
 		// Call the Google Vision API
 		try
 		{
-			$response = (new HttpFactory())->getHttp()->post(
+			$response = (new HttpFactory())->getHttp(['timeout' => 15, 'follow_location' => false])->post(
 				'https://vision.googleapis.com/v1/images:annotate',
 				json_encode($payload),
 				[

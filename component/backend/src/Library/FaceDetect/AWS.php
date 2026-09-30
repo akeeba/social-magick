@@ -56,6 +56,13 @@ class AWS implements AdapterInterface
 	 */
 	public function getCoordinates(Imagick|GdImage $image): array
 	{
+		// The region is concatenated into the endpoint host; only an AWS region identifier is
+		// admissible there (the form validates it, this is the server-side backstop).
+		if (!preg_match('/^[a-z]{2}(-[a-z]+)+-\d+$/', (string) $this->region))
+		{
+			return [null, null, null, null];
+		}
+
 		$this->allowWebP = false;
 		$payload = json_encode(
 			[
@@ -78,7 +85,7 @@ class AWS implements AdapterInterface
 		// Call the AWS Rekognition API
 		try
 		{
-			$response = (new HttpFactory())->getHttp()->post(
+			$response = (new HttpFactory())->getHttp(['timeout' => 15, 'follow_location' => false])->post(
 				$signer->getEndpointUrl($this->region),
 				$payload,
 				$headers

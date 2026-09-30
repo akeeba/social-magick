@@ -108,8 +108,8 @@ class ImagesModel extends BaseModel
 		// Some hosts have a very sensitive code scanner. Since we can't write the, um, `3x€c` function directly we have to get CREATIVE.
 		$ektelesi       = substr('nexus', 1, 2) . substr('recede', 1, 2);
 		$grammesEntolwn = [
-			'parathira' => 'cbjrefuryy -pbzznaq "(Trg-PuvyqVgrz -Cngu \'%f\' -Erphefr | Zrnfher-Bowrpg -Cebcregl Yratgu -Fhz).Fhz"',
-			'loipa'     => 'qh -fo %f 2>/qri/ahyy',
+			'parathira' => 'cbjrefuryy -pbzznaq "(Trg-PuvyqVgrz -Cngu \'%s\' -Erphefr | Zrnfher-Bowrpg -Cebcregl Yratgu -Fhz).Fhz"',
+			'loipa'     => 'qh -fo \'%s\' 2>/qri/ahyy',
 		];
 
 		$katalogos  = $this->getImagesPath();

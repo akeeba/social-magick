@@ -5,8 +5,19 @@
          colors="true"
 >
     <testsuites>
+        <!--
+            Unit tests only: in-process, no I/O beyond temp files. The end-to-end suite lives in
+            tests/integration and has its own configuration, phpunit-integration.xml.
+        -->
         <testsuite name="SocialMagick">
-            <directory>tests</directory>
+            <directory>tests/Library</directory>
         </testsuite>
     </testsuites>
+
+    <source>
+        <include>
+            <directory>component/backend/src/Library/ImageGenerator</directory>
+            <directory>component/backend/src/Library/ParametersRetriever</directory>
+        </include>
+    </source>
 </phpunit>

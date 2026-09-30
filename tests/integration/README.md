@@ -1,0 +1,146 @@
+# SocialMagick end-to-end tests
+
+A PHPUnit suite that runs on your machine and drives a real, disposable Joomla site in Docker over
+real HTTP. Nothing boots Joomla inside the PHPUnit process: the suite sees the site exactly as a
+browser, a social network's crawler, or an attacker would. It reads the OpenGraph tags a page
+carries, fetches the image `og:image` points to, and checks the database and the files on disk
+for the effects (and the absence of effects) of each request.
+
+The unit tests are separate: `phpunit` at the repository root runs `phpunit.xml` (in-process, no
+Docker). This directory is the other layer.
+
+## Requirements
+
+- **Docker** with the Compose plugin (`docker compose`) or `docker-compose`.
+- **PHPUnit on the host**, installed globally: `composer global require phpunit/phpunit`, with
+  Composer's global `bin` directory (`~/.config/composer/vendor/bin`) on your `PATH`. Never as a
+  project dependency.
+- **Phing** on the `PATH`, to build the installable package (`phing git`). Not needed with
+  `--skip-build` if `release/pkg_socialmagick-*.zip` already exists.
+- The shared buildfiles checked out next to this repository (`../buildfiles`), as for any build.
+- `curl`, `unzip`, `jq` and `gunzip` on the host (to resolve and fetch Joomla releases).
+
+## Quick start
+
+```bash
+# Build, provision Joomla 6.1 on PHP 8.5, run the suite, tear everything down
+tests/integration/docker/run.sh
+
+# Iterate on tests: provision once and keep the stack up…
+tests/integration/docker/run.sh --keep-containers
+# …then re-run PHPUnit in seconds, as often as you like
+phpunit -c phpunit-integration.xml --filter InformationDisclosureTest
+# …put the fixtures back if a test run left them in a strange state
+php tests/integration/provision.php
+# …and tear it down when you are done
+tests/integration/docker/run.sh --down
+```
+
+The site is at <http://localhost:8210> (`admin` / `test`) while the stack is up.
+
+> **Heads-up:** `phing git` runs `composer install --no-dev`, which removes the dev dependencies the
+> unit tests need. Run `composer install` before the next unit-test run.
+
+## `run.sh` options
+
+| Option | Effect |
+|---|---|
+| `-j`, `--joomla=VERSION` | Joomla version to test: full (`6.1.3`), branch (`6.1`) or major (`6`). |
+| `-p`, `--php=VERSION` | PHP version of the `php` container, e.g. `8.1`, `8.5`. |
+| `--matrix` | Run every Joomla/PHP pair in `JOOMLA_MATRIX` (see `docker/env.dist`), then exit. |
+| `-f`, `--filter=NAME` | Passed through to PHPUnit's `--filter`. |
+| `--skip-build` | Do not run `phing git`; install the newest `release/pkg_socialmagick-*.zip`. |
+| `--keep-containers` | Leave the stack up after the run (default: torn down). |
+| `--no-tests` | Provision the site but do not run the suite (implies the stack stays up). |
+| `--down` | Tear everything down (containers, volumes, web root) and exit. |
+| `-- <args>` | Everything after `--` is passed to PHPUnit verbatim. |
+
+Every run starts by scrubbing any previous stack, volumes and web root, and a run that fails before
+the suite starts tears down what it built. A previous crashed run can never leak into the next one.
+
+Local overrides go in `docker/.env`, which `run.sh` creates from the committed `docker/env.dist` on
+first run.
+
+## What the stack is
+
+| Service | What it is |
+|---|---|
+| `db` | MySQL 8.4. Port 33321 is published so the host-side suite can seed fixtures and observe rows. |
+| `php` | PHP-FPM running Joomla and its CLI, with **both** GD (FreeType) and Imagick, because the suite exercises both image renderers. It sits on an internal-only network: no internet access, so no update pings and no accidental calls to the cloud face-detection services. |
+| `web` | Apache 2.4 proxying PHP to `php` over FastCGI. Published on port 8210. |
+
+Apache only, no NginX: SocialMagick's deny-all `.htaccess` files are defence in depth behind the
+`_JEXEC` guard in every PHP file, and nothing it serves depends on the web server. No mail service:
+SocialMagick sends no mail.
+
+The ports (8210 / 33321) and the Compose project name (`socialmagick-e2e`) were chosen not to collide
+with the sibling Akeeba harnesses; `docker/env.dist` lists theirs.
+
+## Fixtures
+
+`assets/e2e-provision.php` runs **inside** the `php` container and builds the fixtures with Joomla's
+own Table classes, because categories, articles, user groups and the asset tree are nested sets that
+hand-written SQL would get subtly wrong. It writes `docker/www/e2e-manifest.json`; tests look ids up
+by name through `SiteProvisioner`.
+
+- **Users:** the installer's Super User; `manager` (stock Manager, no rights on SocialMagick);
+  `author` (front-end submission); `alice` (Registered); `smviewer` (a custom group holding
+  **only** `core.manage` on `com_socialmagick`, the fixture that tells "may open the component" apart
+  from "may create/edit/admin").
+- **Content:** a public article, an article with item-level SocialMagick overrides, and items a guest
+  must never learn anything about (unpublished, Registered-only, in an unpublished category, an
+  unpublished contact, unpublished categories), each carrying a unique `SECRET-…` marker.
+- **Options:** the component Options exactly as saving the Options page with its defaults stores
+  them, and every SocialMagick plugin enabled with its defaults.
+
+`assets/e2e-probe.php` is copied into the web root and answers "who is this session, and what may
+they do?" as JSON, so tests never parse a template's markup to find that out.
+
+## The test classes
+
+| Class | What it covers |
+|---|---|
+| `HarnessTest` | The fixtures and the stack themselves, including that com_content really hides every secret fixture. |
+| `FrontendOpenGraphTest` | Tags, image generation and reuse, both renderers, JPEG/PNG/WebP, the Options, item overrides, category and contact pages. |
+| `InformationDisclosureTest` | That no tag or generated image reveals an item the visitor may not see. Has a positive control. |
+| `BackendTemplatesTest` | Templates list and form, CSRF, and the ACL of every controller task (copy, purge, total size, preview). |
+| `ItemFormsTest` | The injected OpenGraph tab on article and menu-item forms, back-end and front-end, the group and front-end limits, and the round trip to the front-end. |
+| `AutoImageTest` | Automatic intro/full-text images on article save. |
+| `PreviewButtonTest` | The front-end preview button's access level, and output escaping in the preview dialog. |
+| `ScheduledTaskTest` | The "remove old images" task, run through `cli/joomla.php scheduler:run`. |
+| `UninstallTest` | Uninstalling the package through the CLI, then reinstalling it. |
+
+Where the product is currently wrong the test does **not** assert the buggy behaviour: it calls
+`assertOrKnownIssue()`, which skips with the issue number from `known-issues.md` (git-ignored, at the
+repository root) and starts passing once the bug is fixed.
+
+## The version matrix
+
+The supported range is declared in `composer.json` (`extra.akcompat`) and enforced by the package
+installer, `component/script.socialmagick.php`: **PHP 8.1 to 8.6, Joomla 5.4.0 up to (not including)
+6.3**. `run.sh` reads the bounds from that installer script, the same place the installer reads them,
+and refuses a version outside them before touching Docker.
+
+`JOOMLA_MATRIX="5.4:8.1,8.5 6.0:8.3,8.5 6.1:8.3,8.5"` — the edges of the range, not a cross product:
+
+- **Joomla 5.4** is the declared floor, and the only branch still running on **PHP 8.1** (Joomla 6
+  requires 8.3). Two code paths fork on the major version and are exercised by the suite:
+  `ViewBehavioursTrait::behaviourMultiselect()` (`HTMLHelper` `behavior.multiselect` on 5, script
+  options plus the web asset on 6 — the templates list) and `LegacyObjectTrait` (Joomla 5's
+  `CMSObject::getProperties()` versus plain public properties — the template edit form).
+- **Joomla 6.0** is the first release of the new major.
+- **Joomla 6.1** is the newest released branch and the day-to-day default. 6.2 is inside the declared
+  range but not yet released; add `6.2:8.3,8.5` when it ships.
+- **PHP 8.1 and 8.5** bracket both image renderers: GD's and Imagick's behaviour (and their PHP
+  bindings) differ across that span, and every image test runs through one or both of them. 8.5 is
+  the newest `php:*-fpm` image, so it is the practical ceiling even though 8.6 is claimed.
+
+A green run on the default pair alone says nothing about Joomla 5.4 or PHP 8.1. Run `--matrix`
+before a release. When a new PHP or Joomla release ships, or the declared range moves, realign the
+matrix with the `audit-e2e-matrix` workflow rather than editing version numbers piecemeal.
+
+### Not covered
+
+- A Joomla 5+ "public folder" installation (`JPATH_PUBLIC` ≠ `JPATH_ROOT`); see `known-issues.md`.
+- PostgreSQL; the stack is MySQL only.
+- The cloud face-detection back-ends (Google, AWS), which would need credentials and the internet.

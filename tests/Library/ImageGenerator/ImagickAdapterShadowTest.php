@@ -51,7 +51,7 @@ class ImagickAdapterShadowTest extends TestCase
             'template-w'           => 300,
             'template-h'           => 150,
             'base-color-alpha'     => 100,
-            'base-color'           => '#336699FF',
+            'base-color'           => '#336699',
             'use-article-image'    => '0',
             'overlay_text'         => 1,
             'text-font'            => $this->font(),

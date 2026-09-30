@@ -10,8 +10,12 @@ namespace Akeeba\Component\SocialMagick\Administrator\Controller;
 \defined('_JEXEC') || die;
 
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ControllerEvents;
+use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\MVC\Controller\FormController;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Router\Route;
+use Joomla\Input\Input;
 
 /**
  * MVC Controller for the Template form (edit / add) view.
@@ -23,6 +27,22 @@ class TemplateController extends FormController
 	use ControllerEvents;
 
 	protected $text_prefix = 'COM_SOCIALMAGICK_TEMPLATE';
+
+	public function __construct(
+		$config = [],
+		?MVCFactoryInterface $factory = null,
+		?CMSApplication $app = null,
+		?Input $input = null,
+		?FormFactoryInterface $formFactory = null
+	)
+	{
+		parent::__construct($config, $factory, $app, $input, $formFactory);
+
+		// Core's FormController::batch() is only usable from a posted batch form; reaching it
+		// as a standalone task (template.batch) calls it without arguments and fatals. The
+		// component has no batch UI, so the task has no business existing (security.md L15).
+		$this->unregisterTask('batch');
+	}
 
 	/**
 	 * Display the template form only to whoever may actually use it.

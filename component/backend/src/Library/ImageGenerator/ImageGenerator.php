@@ -16,7 +16,6 @@ use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\Adapter\I
 use Akeeba\Component\SocialMagick\Administrator\Library\JoomlaMedia\MediaProviderHelper;
 use DateInterval;
 use Exception;
-use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
@@ -448,7 +447,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 			 */
 			touch($filename);
 
-			$mediaVersion = ApplicationHelper::getHash(@filemtime($filename));
+			$mediaVersion = (string) @filemtime($filename);
 
 			return [
 				'imageURL' => $imageUrl . '?' . $mediaVersion,
@@ -478,7 +477,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 			];
 		}
 
-		$mediaVersion = ApplicationHelper::getHash(@filemtime($filename));
+		$mediaVersion = (string) @filemtime($filename);
 
 		return [
 			'imageURL' => $imageUrl . '?' . $mediaVersion,
@@ -493,6 +492,10 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 * Shared between generation (getAutoImage) and cleanup (purging the images of items that
 	 * become hidden), so the two can never disagree about which file an article owns.
 	 *
+	 * The name is an HMAC of the article id keyed with the site secret: deterministic (the same
+	 * article always owns the same file) but not an unkeyed digest an outsider can brute-force
+	 * against the known article id (security.md L5).
+	 *
 	 * @param   int     $articleId  The article ID.
 	 * @param   string  $secret     The site's secret.
 	 * @param   string  $extension  The image file extension, without the dot.
@@ -503,7 +506,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 */
 	public function getAutoImageFileName(int $articleId, string $secret, string $extension): string
 	{
-		return md5($articleId . '#' . $secret) . '.' . $extension;
+		return hash_hmac('sha256', 'socialmagick.autoimage.' . $articleId, $secret) . '.' . $extension;
 	}
 
 	/**

@@ -72,7 +72,12 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 	 */
 	private const REMOVE_FROM_ALL_VERSIONS = [
 		'files'   => [
-			// e.g. JPATH_ADMINISTRATOR . '/components/com_example/tmpl/foo/bar.php',
+			// 2.x leftovers: dead code that survives upgrades because only top-level manifest
+			// entries are cleaned. One of them (Ajax.php) lacks the _JEXEC guard (security.md L13).
+			JPATH_PLUGINS . '/system/socialmagick/src/Extension/Feature/Ajax.php',
+			JPATH_PLUGINS . '/system/socialmagick/src/Extension/Traits/ConditionalMetaTrait.php',
+			JPATH_PLUGINS . '/system/socialmagick/src/Extension/Traits/DebugPlaceholderTrait.php',
+			JPATH_PLUGINS . '/system/socialmagick/src/Extension/Traits/OpenGraphImageTrait.php',
 		],
 		'folders' => [
 			// e.g. JPATH_ADMINISTRATOR . '/components/com_example/src/Foobar',
@@ -183,6 +188,7 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 			default:
 				$this->runIsolated([
 					'removeObsoleteFiles',
+					'removeStaleUpdateSites',
 					'uninstallExtensions',
 					'uninstallProExtensions',
 					'adoptMyExtensions',
@@ -198,6 +204,53 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 		}
 
 		return true;
+	}
+
+	/**
+	 * Deletes the stale update site the 2.0.1 manifest registered.
+	 *
+	 * The 2.0.1 package pointed Joomla's updater at a GitHub raw URL from the project's
+	 * pre-Akeeba days. That row survives upgrades (the current manifest declares no update
+	 * server, so nothing ever replaces or removes it) and Joomla periodically tries to fetch
+	 * it. Removing the row also removes its extension links (security.md L13).
+	 *
+	 * @return  void
+	 *
+	 * @since   3.1.0
+	 */
+	protected function removeStaleUpdateSites(): void
+	{
+		$location = 'https://raw.githubusercontent.com/lucid-fox/social-magick/main/update/socialmagick.xml';
+
+		try
+		{
+			$db    = $this->getDatabase();
+			$query = $db->getQuery(true)
+				->select($db->quoteName('update_site_id'))
+				->from($db->quoteName('#__update_sites'))
+				->where($db->quoteName('location') . ' = ' . $db->quote($location));
+			$ids   = $db->setQuery($query)->loadColumn() ?: [];
+
+			if (empty($ids))
+			{
+				return;
+			}
+
+			$idList = array_map('intval', $ids);
+			$where  = $db->quoteName('update_site_id') . ' IN (' . implode(',', $idList) . ')';
+
+			$db->setQuery(
+				$db->getQuery(true)->delete($db->quoteName('#__update_sites_extensions'))->where($where)
+			)->execute();
+
+			$db->setQuery(
+				$db->getQuery(true)->delete($db->quoteName('#__update_sites'))->where($where)
+			)->execute();
+		}
+		catch (Throwable)
+		{
+			// Best effort: a stale update site must never break an upgrade.
+		}
 	}
 
 	/**

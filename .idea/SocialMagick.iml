@@ -13,10 +13,6 @@
       <excludeFolder url="file://$MODULE_DIR$/release" />
       <excludeFolder url="file://$MODULE_DIR$/update" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/composer" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/registry" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/string" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/joomla/utilities" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/symfony/deprecation-contracts" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

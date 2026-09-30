@@ -128,6 +128,55 @@ class AutoImageTest extends AbstractE2ETestCase
 		$this->assertDirectoryDoesNotExist($this->sitePath(self::AUTO_DIR));
 	}
 
+	public function testUnpublishingAnArticleRemovesItsAutoImage(): void
+	{
+		$this->setComponentParams(['autoimage_generate' => 'intro']);
+
+		$images = $this->createArticle('E2E Auto Image Purge');
+		$intro  = (string) ($images['image_intro'] ?? '');
+
+		$this->assertStringStartsWith(self::AUTO_DIR . '/', $intro, 'Setup: no intro image was generated.');
+
+		$path = explode('#', $intro)[0];
+		$file = $this->sitePath($path);
+
+		$this->assertFileExists($file);
+
+		$id = (int) $this->db()->value('SELECT id FROM #__content WHERE title = ?', ['E2E Auto Image Purge']);
+
+		// Unpublish through the real back-end form so the save events fire.
+		$super                  = $this->superUser();
+		$super->followRedirects = true;
+		$super->get('administrator/index.php?option=com_content&task=article.edit&id=' . $id);
+		$super->followRedirects = false;
+
+		$form = $super->get('administrator/index.php', [
+			'option' => 'com_content',
+			'view'   => 'article',
+			'layout' => 'edit',
+			'id'     => $id,
+		]);
+
+		$fields = array_merge($this->formFields($form, 'item-form'), [
+			'jform[id]'    => (string) $id,
+			'jform[state]' => '0',
+			'task'         => 'article.save',
+		]);
+
+		$super->post(
+			'administrator/index.php?option=com_content&view=article&layout=edit&id=' . $id,
+			$this->encodeForm($fields)
+		);
+
+		$this->assertSame(
+			0,
+			(int) $this->db()->value('SELECT state FROM #__content WHERE id = ?', [$id]),
+			'Setup: the article could not be unpublished.'
+		);
+
+		$this->assertFileDoesNotExist($file, 'Unpublishing the article must purge its public auto-generated image.');
+	}
+
 	/**
 	 * Create an article through the back-end form and return its `images` JSON.
 	 *

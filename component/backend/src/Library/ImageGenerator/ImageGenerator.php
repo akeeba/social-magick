@@ -353,10 +353,9 @@ final class ImageGenerator implements DatabaseAwareInterface
 
 		// Figure out the filename and type of the generated image
 		$mpHelper  = new MediaProviderHelper($app, $cParams);
-		$baseName  = md5($articleId . '#' . $secret);
 		$extension = $cParams->get('imagetype', 'jpg') ?: 'jpg';
 		$extension = in_array($extension, ['jpg', 'png', 'webp']) ? $extension : 'webp';
-		$mediaUri  = $mpHelper->makeMediaURI($baseName . '.' . $extension);
+		$mediaUri  = $mpHelper->makeMediaURI($this->getAutoImageFileName($articleId, $secret, $extension));
 
 		try
 		{
@@ -461,7 +460,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 		// Create the folder if it doesn't already exist
 		$imageOutputFolder = dirname($filename);
 
-		if (!@is_dir($imageOutputFolder) && !@mkdir($imageOutputFolder, 0777, true))
+		if (!@is_dir($imageOutputFolder) && !@mkdir($imageOutputFolder, 0755, true))
 		{
 			Folder::create($imageOutputFolder);
 		}
@@ -486,6 +485,25 @@ final class ImageGenerator implements DatabaseAwareInterface
 			'width'    => $templateWidth,
 			'height'   => $templateHeight,
 		];
+	}
+
+	/**
+	 * The file name of an article's auto-generated image.
+	 *
+	 * Shared between generation (getAutoImage) and cleanup (purging the images of items that
+	 * become hidden), so the two can never disagree about which file an article owns.
+	 *
+	 * @param   int     $articleId  The article ID.
+	 * @param   string  $secret     The site's secret.
+	 * @param   string  $extension  The image file extension, without the dot.
+	 *
+	 * @return  string
+	 *
+	 * @since   3.1.0
+	 */
+	public function getAutoImageFileName(int $articleId, string $secret, string $extension): string
+	{
+		return md5($articleId . '#' . $secret) . '.' . $extension;
 	}
 
 	/**

@@ -31,6 +31,7 @@ use Joomla\Component\Content\Administrator\Table\ArticleTable;
 use Joomla\Event\Priority;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
+use Throwable;
 use function defined;
 
 final class Articles extends AbstractPlugin
@@ -95,7 +96,9 @@ final class Articles extends AbstractPlugin
 		return array_merge(
 			parent::getSubscribedEvents(),
 			[
-				'onContentBeforeSave' => ['onContentBeforeSave', Priority::MIN],
+				'onContentBeforeSave'  => ['onContentBeforeSave', Priority::MIN],
+				'onContentAfterSave'   => ['onContentAfterSave', Priority::MIN],
+				'onContentChangeState' => ['onContentChangeState', Priority::MIN],
 			]
 		);
 	}
@@ -380,6 +383,178 @@ final class Articles extends AbstractPlugin
 		{
 			$this->bypassItemVisibilityCheck = false;
 		}
+	}
+
+	/**
+	 * Purges the auto-generated image of an article that is (no longer) publicly visible.
+	 *
+	 * The generated OpenGraph images are public by definition, but an image that exists only to
+	 * describe a hidden item should not stay published once the item becomes hidden
+	 * (security.md L4). Deleting a file that does not exist is a no-op, so running this on every
+	 * save and state change is cheap.
+	 *
+	 * @param   JoomlaModel\AfterSaveEvent  $event
+	 *
+	 * @return  void
+	 *
+	 * @since   3.1.0
+	 */
+	public function onContentAfterSave(JoomlaModel\AfterSaveEvent $event): void
+	{
+		if ($event->getContext() !== 'com_content.article')
+		{
+			return;
+		}
+
+		$item = $event->getItem();
+
+		is_object($item) && $this->purgeAutoImageForHiddenItem($item);
+	}
+
+	/**
+	 * Purges the auto-generated images of articles moved to a non-public state from the list view.
+	 *
+	 * @param   JoomlaModel\AfterChangeStateEvent  $event
+	 *
+	 * @return  void
+	 *
+	 * @since   3.1.0
+	 */
+	public function onContentChangeState(JoomlaModel\AfterChangeStateEvent $event): void
+	{
+		if ($event->getContext() !== 'com_content.article')
+		{
+			return;
+		}
+
+		foreach ($event->getPks() as $pk)
+		{
+			try
+			{
+				$item = $this->getArticleModel()->getItem((int) $pk);
+			}
+			catch (Exception)
+			{
+				continue;
+			}
+
+			is_object($item) && $this->purgeAutoImageForHiddenItem($item);
+		}
+	}
+
+	/**
+	 * Deletes an article's auto-generated image files unless the article is publicly visible.
+	 *
+	 * The article's own `images` field tells us exactly which files exist to describe it — the
+	 * file name alone would not, because a brand-new article's image is generated before the
+	 * article has an id (known issue #4) and is therefore named after id 0, not the article.
+	 * Only files inside the configured auto-image subdirectory are touched: an image the user
+	 * chose themselves lives elsewhere and must survive.
+	 *
+	 * @param   object  $article  The article record.
+	 *
+	 * @return  void
+	 *
+	 * @since   3.1.0
+	 */
+	private function purgeAutoImageForHiddenItem(object $article): void
+	{
+		if ($this->isArticlePubliclyVisible($article))
+		{
+			return;
+		}
+
+		try
+		{
+			$app      = $this->getApplication();
+			$cParams  = $this->getComponentParams();
+			$mpHelper = new MediaProviderHelper($app, $cParams);
+			$adapter  = $mpHelper->getAdapter((string) $cParams->get('autoimage_adapter', $mpHelper->getDefaultAdapterName()));
+			$subDir   = trim((string) $cParams->get('autoimage_subdirectory', ''), '/');
+
+			if ($subDir === '')
+			{
+				return;
+			}
+
+			$images = $article->images ?? '{}';
+			$images = is_string($images) ? json_decode($images, true) : (array) $images;
+			$images = is_array($images) ? $images : [];
+
+			foreach (['image_intro', 'image_fulltext'] as $key)
+			{
+				$value = (string) ($images[$key] ?? '');
+
+				if ($value === '')
+				{
+					continue;
+				}
+
+				// Strip the #joomlaImage:// fragment (and any query), then make the site-relative
+				// path relative to the adapter's root (the local images adapter is rooted at images/).
+				$path = preg_replace('/[?#].*$/', '', $value);
+				$path = preg_replace('#^images/#', '', (string) $path);
+
+				if (!str_starts_with($path, $subDir . '/'))
+				{
+					continue;
+				}
+
+				try
+				{
+					$adapter->delete($path);
+				}
+				catch (Throwable)
+				{
+					// The file does not exist (or the adapter refused): nothing to purge.
+				}
+			}
+		}
+		catch (Throwable)
+		{
+			// Best effort only; never break saving an article over a purge failure.
+		}
+	}
+
+	/**
+	 * Is this article visible to an anonymous visitor, ignoring the current request's user?
+	 *
+	 * @param   object  $article  The article record.
+	 *
+	 * @return  bool
+	 *
+	 * @since   3.1.0
+	 */
+	private function isArticlePubliclyVisible(object $article): bool
+	{
+		if ((int) ($article->state ?? 0) !== 1)
+		{
+			return false;
+		}
+
+		if ((int) ($article->access ?? 1) !== 1)
+		{
+			return false;
+		}
+
+		if (!$this->isWithinPublicationWindow($article))
+		{
+			return false;
+		}
+
+		$categoryId = (int) ($article->catid ?? 0);
+
+		if ($categoryId > 0)
+		{
+			$category = $this->getCategoryById($categoryId);
+
+			if (!is_object($category) || (int) ($category->published ?? 0) !== 1 || (int) ($category->access ?? 1) !== 1)
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

@@ -3487,6 +3487,17 @@ php_value post_max_size 10M
         has changed). This means that even when using a cloud provider, you
         will not be charged for every page view — only for the page loads that
         actually regenerate the image.</para>
+
+        <para>Be aware of how that regeneration is triggered: the OpenGraph
+        image is generated on demand, when a page that needs it is visited.
+        That visit can come from <emphasis>any</emphasis> visitor — a human
+        reader, a search engine or social media crawler, or a guest. The first
+        visit after the content or its SocialMagick settings changed pays the
+        one-off detection cost (which, for the cloud providers, is a paid API
+        call billed to your account); every later visit is served the cached
+        image for free. There is no way to restrict which visits may trigger
+        generation: it is the price of the on-demand caching design, and it is
+        exactly why caching the result matters.</para>
       </note>
 
       <para>The three available detection methods, and their trade-offs, are

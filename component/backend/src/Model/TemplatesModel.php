@@ -22,11 +22,19 @@ use Joomla\Database\ParameterType;
  */
 class TemplatesModel extends ListModel
 {
+	/**
+	 * The columns a list view may order by.
+	 *
+	 * @var   string[]
+	 * @since 3.1.0
+	 */
+	private const ORDERING_WHITELIST = ['id', 'title', 'ordering', 'enabled'];
+
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
 		$config['filter_fields'] = array_merge(
 			$config['filter_fields'] ?? [],
-			['search', 'id']
+			self::ORDERING_WHITELIST
 		);
 
 		parent::__construct($config, $factory);
@@ -113,12 +121,23 @@ class TemplatesModel extends ListModel
 			}
 		}
 
-		// List ordering clause
+		// List ordering clause: the column must be a real, allow-listed column (a bad value
+		// previously became an unknown-column DB error that persisted in the user state), and
+		// the direction is restricted to ASC/DESC (security.md L16).
 		$orderCol  = $this->state->get('list.ordering', 'ordering');
 		$orderDirn = $this->state->get('list.direction', 'asc');
-		$ordering  = $db->escape($orderCol) . ' ' . $db->escape($orderDirn);
 
-		$query->order($ordering);
+		if (!in_array($orderCol, self::ORDERING_WHITELIST, true))
+		{
+			$orderCol = 'ordering';
+		}
+
+		if (!in_array(strtolower((string) $orderDirn), ['asc', 'desc'], true))
+		{
+			$orderDirn = 'asc';
+		}
+
+		$query->order($db->quoteName($orderCol) . ' ' . strtoupper((string) $orderDirn));
 
 		return $query;
 	}

@@ -35,7 +35,15 @@ trait ModelCopyTrait
 
 	public function copy($pks)
 	{
-		return $this->batchCopy(0, $pks, []);
+		/**
+		 * These records have no per-item assets, so give every copied row the component itself as its
+		 * context: core's batchCopy() will check core.edit on the component asset instead of on a NULL
+		 * asset, which falls back to the root asset (and to global core.edit) — the reason a user with
+		 * component-level core.create but no global core.edit was wrongly refused (security.md M5).
+		 */
+		$contexts = array_fill_keys($pks, $this->option);
+
+		return $this->batchCopy(0, $pks, $contexts);
 	}
 
 	/**

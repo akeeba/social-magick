@@ -9,6 +9,7 @@ namespace Akeeba\Component\SocialMagick\Administrator\Mixin;
 
 defined('_JEXEC') || die;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -34,6 +35,16 @@ trait ControllerCopyTrait
 	{
 		// Check for request forgeries
 		$this->checkToken();
+
+		/**
+		 * Copying creates new records: the user needs core.create on the component. Relying on core's
+		 * batchCopy() alone is version-dependent — with no per-item contexts it checks core.edit against
+		 * the root asset, which Joomla 6.0 grants to a core.manage-only user (security.md M5).
+		 */
+		if (!$this->app?->getIdentity()?->authorise('core.create', $this->option))
+		{
+			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
 
 		// Get items to publish from the request.
 		$cid = $this->input->get('cid', [], 'array');

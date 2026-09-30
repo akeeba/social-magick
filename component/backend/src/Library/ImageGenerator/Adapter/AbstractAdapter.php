@@ -214,7 +214,9 @@ abstract class AbstractAdapter implements AdapterInterface
 	/**
 	 * Normalise the path to a font file.
 	 *
-	 * If the font file path is not absolute we look in the plugin's fonts fodler.
+	 * Only a bare font file name is accepted — anything else (an absolute path, a relative path,
+	 * a stream wrapper) is discarded. The file must exist in the plugin's fonts folder; otherwise we
+	 * fall back to the OpenSans Bold font shipped with the component (security.md L1).
 	 *
 	 * @param   string  $font
 	 *
@@ -224,19 +226,15 @@ abstract class AbstractAdapter implements AdapterInterface
 	 */
 	protected function normalizeFont(string $font): string
 	{
-		// Convert a relative path to absolute
-		if (!@file_exists($font))
+		$fontDir = rtrim(JPATH_PUBLIC, '/\\') . '/media/com_socialmagick/fonts';
+		$font    = basename(trim($font));
+
+		if ($font === '' || $font === '.' || $font === '..' || !@is_file($fontDir . '/' . $font) || !@is_readable($fontDir . '/' . $font))
 		{
-			$font = JPATH_PUBLIC . '/media/com_socialmagick/fonts/' . $font;
+			return $fontDir . '/OpenSans-Bold.ttf';
 		}
 
-		// If the font doesn't exist or is unreadable fall back to OpenSans Bold shipped with the component
-		if (!@file_exists($font) || !@is_file($font) || !@is_readable($font))
-		{
-			$font = JPATH_PUBLIC . '/media/com_socialmagick/fonts/OpenSans-Bold.ttf';
-		}
-
-		return $font;
+		return $fontDir . '/' . $font;
 	}
 
 	/**

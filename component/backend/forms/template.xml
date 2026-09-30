@@ -86,7 +86,6 @@
                 label="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_IMAGE_LABEL"
                 description="COM_SOCIALMAGICK_TEMPLATES_FIELD_PARAM_IMAGE_DESC"
                 default=""
-                schemes="http,https,ftp,ftps,data,file"
                 validate="url"
                 relative="true"
                 directory="og-templates"
@@ -426,6 +425,7 @@
                 directory="media/com_socialmagick/fonts/"
                 hide_none="true"
                 hide_default="true"
+                validate="options"
                 showon="overlay_text:1"
         />
 

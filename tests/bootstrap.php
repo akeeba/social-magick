@@ -23,3 +23,22 @@ if (!class_exists(\Joomla\Registry\Registry::class))
 
 	exit(1);
 }
+
+/**
+ * The image adapters resolve fonts (and only fonts) under the site's public root. Point the
+ * constants at a throwaway root populated with a copy of the bundled font, so normalizeFont() can
+ * do its job without a Joomla installation.
+ */
+$unitPublicRoot = sys_get_temp_dir() . '/sm_unit_root';
+
+@mkdir($unitPublicRoot . '/media/com_socialmagick/fonts', 0755, true);
+
+$bundledFont = __DIR__ . '/../component/media/fonts/OpenSans-Bold.ttf';
+
+if (is_file($bundledFont))
+{
+	@copy($bundledFont, $unitPublicRoot . '/media/com_socialmagick/fonts/OpenSans-Bold.ttf');
+}
+
+defined('JPATH_PUBLIC') || define('JPATH_PUBLIC', $unitPublicRoot);
+defined('JPATH_ROOT') || define('JPATH_ROOT', $unitPublicRoot);

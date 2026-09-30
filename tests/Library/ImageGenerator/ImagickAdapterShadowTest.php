@@ -35,11 +35,13 @@ class ImagickAdapterShadowTest extends TestCase
 
     private function font(): string
     {
-        $font = dirname(__DIR__, 3) . '/component/media/fonts/OpenSans-Bold.ttf';
+        // normalizeFont() only accepts a bare file name resolved under the public root; the unit
+        // bootstrap populates that root with a copy of the bundled font.
+        $font = 'OpenSans-Bold.ttf';
 
-        if (!file_exists($font))
+        if (!is_file(rtrim(JPATH_PUBLIC, '/\\') . '/media/com_socialmagick/fonts/' . $font))
         {
-            $this->markTestSkipped('OpenSans-Bold.ttf not found at ' . $font);
+            $this->markTestSkipped('The unit-test font fixture is missing; see tests/bootstrap.php.');
         }
 
         return $font;

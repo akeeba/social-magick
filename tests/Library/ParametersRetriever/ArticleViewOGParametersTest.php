@@ -32,9 +32,9 @@ use PHPUnit\Framework\TestCase;
  * substituted for the database-backed models. They verify merge ORDER, not data retrieval.
  *
  * Mapping to the source code:
- *   - Articles::getArticleParameters()        → inheritanceAwareMerge(catParams, rawArticleParams)
- *   - Articles::onSocialMagickItemParameters() → inheritanceAwareMerge(catParams, getArticleParameters())
- *     (the double application of catParams is idempotent — see individual test comments)
+ *   - Articles::getArticleParameters()         → inheritanceAwareMerge(catParams, rawArticleParams)
+ *   - Articles::onSocialMagickItemParameters() → getArticleParameters() (the category merge happens
+ *     once, inside getArticleParameters)
  *   - ParametersRetriever::getApplicableOGParameters() → merge(component, pluginResult), then merge(result, menuParams)
  */
 class ArticleViewOGParametersTest extends TestCase

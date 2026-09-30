@@ -13,6 +13,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGene
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\CategoryRetrievalTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ExtraImageFetchTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\InheritanceAwareMergeTrait;
+use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ItemVisibilityTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ParamsFromRegistryTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\AbstractPlugin;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemDescriptionEvent;
@@ -30,6 +31,7 @@ final class Categories extends AbstractPlugin
 	use InheritanceAwareMergeTrait;
 	use CategoryRetrievalTrait;
 	use ExtraImageFetchTrait;
+	use ItemVisibilityTrait;
 
 	public function __construct($config = [])
 	{
@@ -52,7 +54,7 @@ final class Categories extends AbstractPlugin
 			return;
 		}
 
-		$contentObject = $this->getCategoryById($categoryId);
+		$contentObject = $this->getVisibleCategoryById($categoryId, 'com_content');
 
 		if (empty($contentObject))
 		{
@@ -94,7 +96,7 @@ final class Categories extends AbstractPlugin
 			return;
 		}
 
-		$contentObject = $this->getCategoryById($categoryId);
+		$contentObject = $this->getVisibleCategoryById($categoryId, 'com_content');
 
 		if (empty($contentObject))
 		{
@@ -133,7 +135,7 @@ final class Categories extends AbstractPlugin
 			return;
 		}
 
-		$contentObject = $this->getCategoryById($categoryId);
+		$contentObject = $this->getVisibleCategoryById($categoryId, 'com_content');
 
 		if (empty($contentObject))
 		{
@@ -158,6 +160,12 @@ final class Categories extends AbstractPlugin
 		$categoryId = $this->getCategoryIdFromMenuItem($menuItem, $input);
 
 		if (empty($categoryId))
+		{
+			return;
+		}
+
+		// A category the current visitor cannot see must contribute nothing at all.
+		if (empty($this->getVisibleCategoryById($categoryId, 'com_content')))
 		{
 			return;
 		}
@@ -300,8 +308,35 @@ final class Categories extends AbstractPlugin
 
 		return match ($view)
 		{
-			'categories', 'category' => $input?->getInt('id', $activeMenuItem->query['id'] ?? null),
+			// Only the single-category view displays the category named by `id`; the categories list
+			// view ignores it, so reading it here would attach a different (possibly hidden)
+			// category's OpenGraph data to the list page.
+			'category' => $input?->getInt('id', $activeMenuItem->query['id'] ?? null),
 			default => null,
 		};
+	}
+
+	/**
+	 * Returns a category record the current visitor may see, belonging to the given extension.
+	 *
+	 * @param   int|null  $id         The category ID.
+	 * @param   string    $extension  The extension the category must belong to (e.g. `com_content`).
+	 *
+	 * @return  object|null
+	 *
+	 * @since   3.1.0
+	 */
+	private function getVisibleCategoryById(?int $id, string $extension): ?object
+	{
+		$category = $this->getCategoryById($id);
+
+		if (!is_object($category)
+			|| ($category->extension ?? '') !== $extension
+			|| !$this->isItemVisibleToCurrentVisitor($category, true))
+		{
+			return null;
+		}
+
+		return $category;
 	}
 }

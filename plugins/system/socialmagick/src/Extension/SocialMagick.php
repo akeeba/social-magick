@@ -88,6 +88,13 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 			return;
 		}
 
+		// Error pages (404, 403, ...) must carry no SocialMagick tags and cause no image renders:
+		// the item the visitor was refused must leave no trace on the page built from the refusal.
+		if ($this->getApplication()->getResponse()->getStatusCode() !== 200)
+		{
+			return;
+		}
+
 		$parametersRetriever = $this->getParamsRetriever();
 		$imageGenerator      = $this->getImageGenerator();
 		$activeMenuItem      = $this->getApplication()->getMenu()->getActive();

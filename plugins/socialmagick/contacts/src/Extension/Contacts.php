@@ -13,6 +13,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\ImageGenerator\ImageGene
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\CategoryRetrievalTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ExtraImageFetchTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\InheritanceAwareMergeTrait;
+use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ItemVisibilityTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ParamsFromRegistryTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\AbstractPlugin;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemDescriptionEvent;
@@ -32,6 +33,7 @@ final class Contacts extends AbstractPlugin
 	use InheritanceAwareMergeTrait;
 	use CategoryRetrievalTrait;
 	use ExtraImageFetchTrait;
+	use ItemVisibilityTrait;
 
 	/**
 	 * Contact objects per contact ID
@@ -250,9 +252,18 @@ final class Contacts extends AbstractPlugin
 
 		try
 		{
-			$this->contactsById[$id] = $id === null
+			$contact = $id === null
 				? null
 				: ($this->getContactModel()->getItem($id) ?: null);
+
+			// Never hand out a contact the current visitor could not see on the front-end: its
+			// name, image and settings end up in public meta tags and public image files.
+			if (is_object($contact) && !$this->isItemVisibleToCurrentVisitor($contact))
+			{
+				$contact = null;
+			}
+
+			$this->contactsById[$id] = $contact;
 		}
 		catch (Exception)
 		{

@@ -68,9 +68,9 @@ class InformationDisclosureTest extends AbstractE2ETestCase
 		$secret = $this->fixture('secrets', $article);
 
 		$this->assertNotServerError($page);
-		$this->assertOrKnownIssue(
-			!str_contains($page->body, $secret),
-			1,
+		$this->assertStringNotContainsString(
+			$secret,
+			$page->body,
 			sprintf(
 				"A guest requesting view=%s&id=<%s article> (HTTP %d) receives its title in the OpenGraph tags and a public image rendered from it.\n%s",
 				$view, $article, $page->code, $this->ogSummary($page)
@@ -102,9 +102,9 @@ class InformationDisclosureTest extends AbstractE2ETestCase
 		$secret = $this->fixture('secrets', $secretKey);
 
 		$this->assertNotServerError($page);
-		$this->assertOrKnownIssue(
-			!str_contains($page->body, $secret),
-			1,
+		$this->assertStringNotContainsString(
+			$secret,
+			$page->body,
 			sprintf(
 				"A guest requesting option=%s&view=%s&id=<%s category> (HTTP %d) receives its title in the OpenGraph tags.\n%s",
 				$option, $view, $category, $page->code, $this->ogSummary($page)
@@ -153,9 +153,9 @@ class InformationDisclosureTest extends AbstractE2ETestCase
 
 		$this->assertSame(404, $page->code, $page->summary());
 		$this->assertNoSecrets($page, [$this->fixture('secrets', 'unpublished')]);
-		$this->assertOrKnownIssue(
-			$this->generatedImages() === [],
-			1,
+		$this->assertSame(
+			[],
+			$this->generatedImages(),
 			'Even when com_content answers 404, SocialMagick has already rendered an image of the unpublished article into the public generated-images folder: '
 			. implode(', ', $this->generatedImages())
 		);

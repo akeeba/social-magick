@@ -14,6 +14,7 @@ use Akeeba\Component\SocialMagick\Administrator\Library\JoomlaMedia\MediaProvide
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\CategoryRetrievalTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ExtraImageFetchTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\InheritanceAwareMergeTrait;
+use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ItemVisibilityTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\ParamsFromRegistryTrait;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\AbstractPlugin;
 use Akeeba\Component\SocialMagick\Administrator\Library\Plugin\Event\ItemDescriptionEvent;
@@ -38,6 +39,7 @@ final class Articles extends AbstractPlugin
 	use InheritanceAwareMergeTrait;
 	use CategoryRetrievalTrait;
 	use ExtraImageFetchTrait;
+	use ItemVisibilityTrait;
 	use ParametersRetrieverTrait;
 	use ImageGeneratorHelperTrait;
 
@@ -221,16 +223,14 @@ final class Articles extends AbstractPlugin
 			return;
 		}
 
-		$articleParams = $this->getArticleParameters($articleId);
-		$contentObject = $this->getArticleById($articleId);
-		$catId         = $contentObject?->catid;
-
-		if ($catId > 0)
+		// An article the current visitor cannot see must contribute nothing at all, not even its
+		// category's settings.
+		if (empty($this->getArticleById($articleId)))
 		{
-			$catParams = $this->getCategoryParameters($catId, 'article_');
+			return;
 		}
 
-		$event->addResult($this->inheritanceAwareMerge($catParams, $articleParams));
+		$event->addResult($this->getArticleParameters($articleId));
 	}
 
 	/**
@@ -249,84 +249,98 @@ final class Articles extends AbstractPlugin
 			return;
 		}
 
-		/** @var ArticleTable $article */
-		$article   = $event->getItem();
-		$articleId = $article->getId();
-		$isNew     = empty($articleId);
+		/**
+		 * The article is being saved deliberately by an authorised user: do not apply the front-end
+		 * visibility checks to it. They would read the still-unwritten (or still-unpublished)
+		 * database row and suppress the parameters of the very item being saved.
+		 */
+		$this->bypassItemVisibilityCheck = true;
 
-		$parametersRetriever = $this->getParamsRetriever();
-		$imageGenerator      = $this->getImageGenerator();
-		$fakeInput           = new Input([
-			'option' => 'com_content',
-			'view'   => 'article',
-			'id'     => $isNew ? 0 : $articleId,
-		]);
-
-		$postData = $this->getApplication()->getInput()->post->get('jform');
-		$postData = is_array($postData) ? $postData : [];
-		$smData = $postData['socialmagick'] ?? [];
-		$smData = is_array($smData) ? $smData : [];
-		$smData = array_filter($smData, fn($x) => !in_array($x, ['-1', '']));
-
-		$params              = $parametersRetriever->getApplicableOGParameters(null, $fakeInput, $smData);
-		$params['template']  = $params['autoimage_template'] ?? 2;
-
-		// Is automatic image generation enabled?
-		$autoImage = $params['autoimage_generate'] ?? 'never';
-
-		if ($autoImage === 'never' && !$imageGenerator->isAvailable())
+		try
 		{
-			// Nope. We are not supposed to generate images automatically. Go away.
-			return;
+			/** @var ArticleTable $article */
+			$article   = $event->getItem();
+			$articleId = $article->getId();
+			$isNew     = empty($articleId);
+
+			$parametersRetriever = $this->getParamsRetriever();
+			$imageGenerator      = $this->getImageGenerator();
+			$fakeInput           = new Input([
+				'option' => 'com_content',
+				'view'   => 'article',
+				'id'     => $isNew ? 0 : $articleId,
+			]);
+
+			$postData = $this->getApplication()->getInput()->post->get('jform');
+			$postData = is_array($postData) ? $postData : [];
+			$smData = $postData['socialmagick'] ?? [];
+			$smData = is_array($smData) ? $smData : [];
+			$smData = array_filter($smData, fn($x) => !in_array($x, ['-1', '']));
+
+			$params              = $parametersRetriever->getApplicableOGParameters(null, $fakeInput, $smData);
+			$params['template']  = $params['autoimage_template'] ?? 2;
+
+			// Is automatic image generation enabled?
+			$autoImage = $params['autoimage_generate'] ?? 'never';
+
+			if ($autoImage === 'never' && !$imageGenerator->isAvailable())
+			{
+				// Nope. We are not supposed to generate images automatically. Go away.
+				return;
+			}
+
+			// Check if we actually **need** to generate any new images automatically.
+			$imageRegistry = new Registry($article->images ?: '{}');
+			$needsIntro    = in_array($autoImage, ['intro', 'both']) && !$imageRegistry->get('image_intro', null);
+			$needsFull     = in_array($autoImage, ['full', 'both']) && !$imageRegistry->get('image_fulltext', null);
+
+			if (!$needsIntro && !$needsFull)
+			{
+				// Nothing to do. Go away.
+				return;
+			}
+
+			global $socialMagickText;
+
+			$socialMagickText = $article->title;
+
+			$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, null, $fakeInput);
+
+			unset($arguments['force']);
+
+			$arguments['articleId'] = $articleId;
+
+			$mediaUri = $imageGenerator->getAutoImage(...$arguments);
+
+			if (!$mediaUri)
+			{
+				// We failed to save the generated image. Sorry, can't do anythign else here :(
+				return;
+			}
+
+			$mpHelper            = new MediaProviderHelper($this->getApplication(), $this->getComponentParams());
+			$actualThingToInsert = $mpHelper->mediaUriToMediaFieldWeirdUriThing($mediaUri);
+
+			if ($needsIntro)
+			{
+				$imageRegistry->set('image_intro', $actualThingToInsert);
+				$imageRegistry->set('image_intro_alt', '');
+				$imageRegistry->set('image_intro_caption', '');
+			}
+
+			if ($needsFull)
+			{
+				$imageRegistry->set('image_fulltext', $actualThingToInsert);
+				$imageRegistry->set('image_fulltext_alt', '');
+				$imageRegistry->set('image_fulltext_caption', '');
+			}
+
+			$article->images = $imageRegistry->toString('JSON');
 		}
-
-		// Check if we actually **need** to generate any new images automatically.
-		$imageRegistry = new Registry($article->images ?: '{}');
-		$needsIntro    = in_array($autoImage, ['intro', 'both']) && !$imageRegistry->get('image_intro', null);
-		$needsFull     = in_array($autoImage, ['full', 'both']) && !$imageRegistry->get('image_fulltext', null);
-
-		if (!$needsIntro && !$needsFull)
+		finally
 		{
-			// Nothing to do. Go away.
-			return;
+			$this->bypassItemVisibilityCheck = false;
 		}
-
-		global $socialMagickText;
-
-		$socialMagickText = $article->title;
-
-		$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, null, $fakeInput);
-
-		unset($arguments['force']);
-
-		$arguments['articleId'] = $articleId;
-
-		$mediaUri = $imageGenerator->getAutoImage(...$arguments);
-
-		if (!$mediaUri)
-		{
-			// We failed to save the generated image. Sorry, can't do anythign else here :(
-			return;
-		}
-
-		$mpHelper            = new MediaProviderHelper($this->getApplication(), $this->getComponentParams());
-		$actualThingToInsert = $mpHelper->mediaUriToMediaFieldWeirdUriThing($mediaUri);
-
-		if ($needsIntro)
-		{
-			$imageRegistry->set('image_intro', $actualThingToInsert);
-			$imageRegistry->set('image_intro_alt', '');
-			$imageRegistry->set('image_intro_caption', '');
-		}
-
-		if ($needsFull)
-		{
-			$imageRegistry->set('image_fulltext', $actualThingToInsert);
-			$imageRegistry->set('image_fulltext_alt', '');
-			$imageRegistry->set('image_fulltext_caption', '');
-		}
-
-		$article->images = $imageRegistry->toString('JSON');
 	}
 
 	/**
@@ -392,9 +406,18 @@ final class Articles extends AbstractPlugin
 
 		try
 		{
-			$this->articlesById[$id] = $id === null
+			$article = $id === null
 				? null
 				: ($this->getArticleModel()->getItem($id) ?: null);
+
+			// Never hand out an article the current visitor could not see on the front-end: its
+			// title, image and settings end up in public meta tags and public image files.
+			if (is_object($article) && !$this->isItemVisibleToCurrentVisitor($article))
+			{
+				$article = null;
+			}
+
+			$this->articlesById[$id] = $article;
 		}
 		catch (Exception)
 		{
@@ -452,7 +475,10 @@ final class Articles extends AbstractPlugin
 
 		return match ($view)
 		{
-			'archive', 'article', 'featured' => $input?->getInt('id', $activeMenuItem->query['id'] ?? null),
+			// Only the article view displays the item named by `id`. The Featured and Archive views are
+			// list views: they ignore `id`, so reading it here would attach a different (possibly
+			// hidden) article's OpenGraph data to the list page.
+			'article' => $input?->getInt('id', $activeMenuItem->query['id'] ?? null),
 			default => null,
 		};
 	}
@@ -475,6 +501,11 @@ final class Articles extends AbstractPlugin
 		}
 
 		$article = $this->getArticleById($id);
+
+		if (!is_object($article))
+		{
+			return $this->articleParameters[$id] = [];
+		}
 
 		// Get the article parameters from the category, and from the article itself.
 		$catParams     = $this->getCategoryParameters($article->catid, 'article_');

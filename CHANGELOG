@@ -1,16 +1,17 @@
 <?php die(); ?>
 SocialMagick 3.1.0
 --------------------------------------------------------------------------------
-# When cleaning one cache failed, the remaining caches were not cleaned either
+! PHP and Joomla minimum and maximum version compatibility is now enforced
+! Declared and enforced supported version ceiling: PHP up to 8.6, Joomla! up to 6.2 (minimums unchanged at PHP 8.1 and Joomla! 5.4)
+- Removed legacy error handler
 ~ Declare the core.options permission so it can be granted per user group
 ~ Cache cleaning now targets the single cache folder that every Joomla 4+ application shares
-! PHP and Joomla minimum and maximum version compatibility is now enforced
-- Removed legacy error handler
-! Declared and enforced supported version ceiling: PHP up to 8.6, Joomla! up to 6.2 (minimums unchanged at PHP 8.1 and Joomla! 5.4)
 ~ Post-installation cleanup now removes obsolete folders on case-insensitive filesystems (Windows, macOS)
 ~ Errors thrown by custom upgrade handlers are now reported when Joomla's Debug Site setting is on
 ~ Query construction now goes through Helper\DbQuery::create() instead of a repeated inline compatibility check
+# When cleaning one cache failed, the remaining caches were not cleaned either
 # [MEDIUM] The layout URL parameter could make a page include a PHP file from outside the templates folder
+# [LOW] Hidden articles' and categories' titles could appear in OpenGraph tags and rendered images
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

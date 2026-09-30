@@ -74,10 +74,13 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 	 *
 	 * This is the main event where SocialMagick evaluates whether to apply an OpenGraph image to the document.
 	 *
+	 * SocialMagick is decorative: whatever happens in here must never take the visitor's page down.
+	 * Every failure — a missing key, a broken image, a future regression — is swallowed so the page
+	 * the visitor asked for is the page the visitor gets (security.md M3).
+	 *
 	 * @param   Event  $event
 	 *
 	 * @return  void
-	 * @throws  \Exception
 	 * @since   1.0.0
 	 */
 	public function onBeforeRender(Event $event): void
@@ -95,37 +98,44 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 			return;
 		}
 
-		$parametersRetriever = $this->getParamsRetriever();
-		$imageGenerator      = $this->getImageGenerator();
-		$activeMenuItem      = $this->getApplication()->getMenu()->getActive();
-		$input               = $this->getApplication()->getInput();
-		$ogTagsHelper        = new OGTagsHelper($this->getApplication());
-
-		// Get the applicable parameters
-		$params  = $parametersRetriever->getApplicableOGParameters($activeMenuItem, $input);
-		$cParams = ComponentHelper::getParams('com_socialmagick');
-
-		// Generate an OpenGraph image if supported and if we are requested to do so.
-		if ($params['generate_images'] == 1 && $imageGenerator->isAvailable())
+		try
 		{
-			$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, $activeMenuItem, $input);
+			$parametersRetriever = $this->getParamsRetriever();
+			$imageGenerator      = $this->getImageGenerator();
+			$activeMenuItem      = $this->getApplication()->getMenu()->getActive();
+			$input               = $this->getApplication()->getInput();
+			$ogTagsHelper        = new OGTagsHelper($this->getApplication());
 
-			$imageGenerator->applyOGImage(...$arguments);
-		}
+			// Get the applicable parameters
+			$params  = $parametersRetriever->getApplicableOGParameters($activeMenuItem, $input);
+			$cParams = ComponentHelper::getParams('com_socialmagick');
 
-		// Apply additional OpenGraph tags
-		$ogTagsHelper->applyOpenGraphTags($params);
-
-		if ($cParams->get('debuglink', 0))
-		{
-			$allowedAccessLevel   = (int) $cParams->get('fepreview_accesslevel', 3);
-			$user                 = $this->getApplication()->getIdentity();
-			$authorisedViewLevels = $user?->getAuthorisedViewLevels() ?? [];
-
-			if (in_array($allowedAccessLevel, $authorisedViewLevels, true))
+			// Generate an OpenGraph image if supported and if we are requested to do so.
+			if ($params['generate_images'] == 1 && $imageGenerator->isAvailable())
 			{
-				$this->preparePreviewButton();
+				$arguments = $parametersRetriever->getOpenGraphImageGeneratorArguments($params, $activeMenuItem, $input);
+
+				$imageGenerator->applyOGImage(...$arguments);
 			}
+
+			// Apply additional OpenGraph tags
+			$ogTagsHelper->applyOpenGraphTags($params);
+
+			if ($cParams->get('debuglink', 0))
+			{
+				$allowedAccessLevel   = (int) $cParams->get('fepreview_accesslevel', 3);
+				$user                 = $this->getApplication()->getIdentity();
+				$authorisedViewLevels = $user?->getAuthorisedViewLevels() ?? [];
+
+				if (in_array($allowedAccessLevel, $authorisedViewLevels, true))
+				{
+					$this->preparePreviewButton();
+				}
+			}
+		}
+		catch (Throwable)
+		{
+			// Fail silent. See the method docblock.
 		}
 	}
 

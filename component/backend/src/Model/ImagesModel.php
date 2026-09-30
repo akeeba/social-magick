@@ -39,7 +39,7 @@ class ImagesModel extends BaseModel
 
 		foreach ($iterator as $file)
 		{
-			if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['png', 'jpg', 'webp']))
+			if ($file->isLink() || !$file->isFile() || !in_array(strtolower($file->getExtension()), ['png', 'jpg', 'webp']))
 			{
 				continue;
 			}
@@ -49,7 +49,9 @@ class ImagesModel extends BaseModel
 				continue;
 			}
 
-			@unlink($file->getRealPath());
+			// Unlink the link itself, never its target: getRealPath() would resolve through
+			// a symlink and delete the file it points at (security.md L10).
+			@unlink($file->getPathname());
 		}
 	}
 

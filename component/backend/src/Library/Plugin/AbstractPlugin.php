@@ -451,7 +451,7 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 	 * @return  bool
 	 * @since   3.0.0
 	 */
-	private function limitedByFrontendEditing(?Registry $params = null): bool
+	protected function limitedByFrontendEditing(?Registry $params = null): bool
 	{
 		$params     ??= $this->params;
 		$isFrontend = $this->getApplication()?->isClient('site');
@@ -490,7 +490,7 @@ abstract class AbstractPlugin extends CMSPlugin implements SubscriberInterface, 
 	 * @return  bool
 	 * @since   3.0.0
 	 */
-	private function limitedByUserGroups(?Registry $params = null): bool
+	protected function limitedByUserGroups(?Registry $params = null): bool
 	{
 		$params            ??= $this->params;
 		$allowedUserGroups = $params->get('edititem_groups', []);

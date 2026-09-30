@@ -273,9 +273,48 @@ final class Articles extends AbstractPlugin
 
 			$postData = $this->getApplication()->getInput()->post->get('jform');
 			$postData = is_array($postData) ? $postData : [];
-			$smData = $postData['socialmagick'] ?? [];
-			$smData = is_array($smData) ? $smData : [];
-			$smData = array_filter($smData, fn($x) => !in_array($x, ['-1', '']));
+			$smData   = $postData['socialmagick'] ?? [];
+			$smData   = is_array($smData) ? $smData : [];
+
+			/**
+			 * Apply the same limits as the form injection: a user barred by the "Allow Frontend
+			 * Editing" or "Limit OpenGraph Settings To These Groups" options may not set any
+			 * SocialMagick options through the save request, no matter what they smuggle into the
+			 * raw POST (security.md M2). Super Users are never limited.
+			 */
+			if ($this->limitedByFrontendEditing() || $this->limitedByUserGroups())
+			{
+				$smData = [];
+			}
+
+			// Only the keys which drive automatic image generation are accepted, only as scalars,
+			// and "-1" (inherit) is not an override.
+			$smData = array_intersect_key($smData, array_flip(['autoimage_generate', 'autoimage_template', 'template']));
+			$smData = array_filter($smData, fn($x) => is_scalar($x) && !in_array($x, ['-1', ''], true));
+
+			// autoimage_generate must be one of the documented choices.
+			if (isset($smData['autoimage_generate']) && !in_array($smData['autoimage_generate'], ['never', 'intro', 'full', 'both'], true))
+			{
+				unset($smData['autoimage_generate']);
+			}
+
+			// The chosen templates must exist and be enabled.
+			$templates = $imageGenerator->getTemplates() ?? [];
+
+			foreach (['template', 'autoimage_template'] as $templateKey)
+			{
+				if (!isset($smData[$templateKey]))
+				{
+					continue;
+				}
+
+				$templateId = (int) $smData[$templateKey];
+
+				if ($templateId <= 0 || !array_key_exists($templateId, $templates))
+				{
+					unset($smData[$templateKey]);
+				}
+			}
 
 			$params              = $parametersRetriever->getApplicableOGParameters(null, $fakeInput, $smData);
 			$params['template']  = $params['autoimage_template'] ?? 2;

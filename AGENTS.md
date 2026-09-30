@@ -51,6 +51,10 @@ Run every `git commit` and `git tag` **outside the sandbox from the first attemp
 execution. Do not try the sandboxed form first, do not diagnose the failure, and never work around it
 with `--no-gpg-sign`, `-c commit.gpgsign=false` or unsigned tags.
 
+> Verified 2026-09-30: in the Kimi Code harness the 1Password socket **is** reachable, so plain in-place
+> `git commit`/`git rebase` sign normally (Good "git" signature, ED25519). The rule above still stands for
+> any harness where the socket is not exposed — check `git log --show-signature -1` before assuming.
+
 ## Project memory
 
 Project memory lives in `.claude/memory/`, committed with the code, so that it is shared across machines
@@ -60,6 +64,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, �
 | Before you… | Read |
 |---|---|
 | Add a language, or add, change or translate language strings (INI files, glossaries, manifest `<languages>` entries) | `.claude/memory/translations.md` |
+| Run or iterate on the Docker E2E suite (`tests/integration`), hot-patch the container, or fold fix-ups into local commits during a long remediation | `.claude/memory/e2e-iteration.md` |
 
 ### Recording new memories
 

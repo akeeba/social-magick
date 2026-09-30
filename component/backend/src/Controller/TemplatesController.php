@@ -16,6 +16,7 @@ use Akeeba\Component\SocialMagick\Administrator\Mixin\ControllerReusableModelsTr
 use Akeeba\Component\SocialMagick\Administrator\Model\ImagesModel;
 use Akeeba\Component\SocialMagick\Administrator\Model\TemplateModel;
 use Exception;
+use InvalidArgumentException;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -51,21 +52,61 @@ class TemplatesController extends AdminController
 	{
 		$this->checkToken();
 
+		/**
+		 * Rendering a preview writes a caller-designed image into the public generated-images folder,
+		 * and reads whatever file the caller names as the sample, static or base image. That is an
+		 * edit-level capability: opening the list (core.manage) must not be enough.
+		 */
+		$identity = $this->app?->getIdentity();
+
+		if (
+			!$identity?->authorise('core.create', $this->option)
+			&& !$identity?->authorise('core.edit', $this->option)
+		)
+		{
+			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
 		$previewData     = $this->input->get('preview', [], 'array');
 		$templateOptions = $this->input->get('jform', [], 'array');
-		$text            = $previewData['text'] ?? null;
-		$sampleImage     = $previewData['sampleImage'] ?? null;
-		$textDebug       = $previewData['textdebug'] ?? false;
+		$text            = is_string($previewData['text'] ?? null) ? $previewData['text'] : '';
+		$sampleImage     = is_string($previewData['sampleImage'] ?? null) ? $previewData['sampleImage'] : 'erensever';
+		$textDebug       = ($previewData['textdebug'] ?? false) === '1'
+			|| ($previewData['textdebug'] ?? false) === 1
+			|| ($previewData['textdebug'] ?? false) === true;
 
 		/** @var TemplateModel $model */
 		$model = $this->getModel();
+
+		// The sample image must be one of the bundled examples; anything else is a caller-chosen path.
+		if (!array_key_exists($sampleImage, $model->getSampleImageData()))
+		{
+			throw new InvalidArgumentException(Text::_('COM_SOCIALMAGICK_PREVIEW_ERR_INVALID_SAMPLE'), 400);
+		}
+
+		// Run the submitted options through the same validation a save would get. The preview does
+		// not save a title, so an empty one must not fail validation.
+		$form = $model->getForm($templateOptions, false);
+
+		if ($form !== false)
+		{
+			$form->setFieldAttribute('title', 'required', 'false');
+
+			$templateOptions = $model->validate($form, $templateOptions);
+
+			if ($templateOptions === false)
+			{
+				throw new InvalidArgumentException(Text::_('COM_SOCIALMAGICK_PREVIEW_ERR_INVALID_OPTIONS'), 400);
+			}
+		}
+
 		try
 		{
 			$image = json_encode($model->getPreviewImage($templateOptions, $text, $sampleImage, $textDebug));
 		}
 		catch (Exception)
 		{
-			$image = 'NULL';
+			$image = 'null';
 		}
 
 		echo <<< JSON

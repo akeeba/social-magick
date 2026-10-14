@@ -33,17 +33,17 @@
 			depends="docsdeploy-socialmagick"/>
 
 	<target name="doc-epub">
-		<phingcall target="docbook-epub">
-			<property name="docs.input" value="socialmagick.xml"/>
+		<phingcall target="gfm-epub">
+			<property name="docs.input" value="socialmagick"/>
 		</phingcall>
 	</target>
 
 	<target name="docsdeploy-socialmagick">
-		<phingcall target="docbook-zip">
-			<property name="docs.input" value="socialmagick.xml"/>
+		<phingcall target="gfm-zip">
+			<property name="docs.input" value="socialmagick"/>
 		</phingcall>
 
-		<property name="docsdeploy.path.source" value="socialmagick-import.zip"/>
+		<property name="docsdeploy.path.source" value="socialmagick.zip"/>
 		<property name="docsdeploy.path.target" value="socialmagick"/>
 
 		<curlsftp

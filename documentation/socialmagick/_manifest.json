@@ -1,0 +1,151 @@
+{
+    "home": "index",
+    "pages": [
+        {
+            "slug": "index",
+            "title": "Akeeba SocialMagick User's Guide"
+        },
+        {
+            "slug": "introduction",
+            "title": "Introduction",
+            "children": [
+                {
+                    "slug": "requirements",
+                    "title": "Server requirements"
+                },
+                {
+                    "slug": "how-does-it-work",
+                    "title": "How does it work"
+                }
+            ]
+        },
+        {
+            "slug": "installation-updates-upgrades",
+            "title": "Installation, updates and upgrades",
+            "children": [
+                {
+                    "slug": "update",
+                    "title": "Automatic updates",
+                    "children": [
+                        {
+                            "slug": "update-dlid",
+                            "title": "Entering your Download ID"
+                        }
+                    ]
+                },
+                {
+                    "slug": "downgrade",
+                    "title": "Downgrades"
+                },
+                {
+                    "slug": "uninstalling",
+                    "title": "Uninstalling Akeeba SocialMagick"
+                },
+                {
+                    "slug": "requesting-support",
+                    "title": "Requesting support and reporting bugs"
+                }
+            ]
+        },
+        {
+            "slug": "templates",
+            "title": "The templates",
+            "children": [
+                {
+                    "slug": "template-size",
+                    "title": "Size"
+                },
+                {
+                    "slug": "template-composition",
+                    "title": "Image composition"
+                },
+                {
+                    "slug": "template-colour",
+                    "title": "Colour"
+                },
+                {
+                    "slug": "template-base-image",
+                    "title": "Base Image"
+                },
+                {
+                    "slug": "template-extra-image",
+                    "title": "Extra Image"
+                },
+                {
+                    "slug": "template-text",
+                    "title": "Text"
+                }
+            ]
+        },
+        {
+            "slug": "socialmagick-plugins",
+            "title": "Integration Plugins",
+            "children": [
+                {
+                    "slug": "socialmagick-categories",
+                    "title": "SocialMagick – Categories"
+                },
+                {
+                    "slug": "socialmagick-contacts",
+                    "title": "SocialMagick – Contacts"
+                },
+                {
+                    "slug": "socialmagick-contactcategories",
+                    "title": "SocialMagick – Contact Categories"
+                },
+                {
+                    "slug": "socialmagick-menus",
+                    "title": "SocialMagick – Menu Items"
+                }
+            ]
+        },
+        {
+            "slug": "in-depth-information",
+            "title": "In-depth information",
+            "children": [
+                {
+                    "slug": "face-detection",
+                    "title": "Face detection"
+                },
+                {
+                    "slug": "auto-image",
+                    "title": "Auto-Image generation"
+                },
+                {
+                    "slug": "debug-text-layout",
+                    "title": "Debug text layout"
+                },
+                {
+                    "slug": "frontend-preview",
+                    "title": "Frontend preview"
+                },
+                {
+                    "slug": "managing-php-image-exts",
+                    "title": "Managing the PHP image extensions",
+                    "children": [
+                        {
+                            "slug": "enable-imagemagick",
+                            "title": "Enabling ImageMagick"
+                        }
+                    ]
+                },
+                {
+                    "slug": "clean-up-old-images",
+                    "title": "Cleaning up old images"
+                },
+                {
+                    "slug": "language-overrides",
+                    "title": "Language overrides"
+                }
+            ]
+        },
+        {
+            "slug": "gpl",
+            "title": "GNU General Public License version 3"
+        },
+        {
+            "slug": "fdl",
+            "title": "GNU Free Documentation License"
+        }
+    ]
+}

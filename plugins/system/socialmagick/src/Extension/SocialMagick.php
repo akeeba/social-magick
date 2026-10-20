@@ -16,6 +16,7 @@ use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\AfterInitialiseEvent;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\WebAsset\WebAssetManager;
@@ -133,9 +134,10 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 				}
 			}
 		}
-		catch (Throwable)
+		catch (Throwable $e)
 		{
-			// Fail silent. See the method docblock.
+			// Fail silent towards the visitor, but leave a trace for the site administrator. See the method docblock.
+			$this->logFailure($e);
 		}
 	}
 
@@ -255,12 +257,43 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 				return false;
 			}
 		}
-		catch (Throwable)
+		catch (Throwable $e)
 		{
+			$this->logFailure($e);
+
 			return false;
 		}
 
 		return $this->enabled = true;
+	}
+
+	/**
+	 * Records a swallowed failure in Joomla's log, in `socialmagick.log.php` under the configured log folder.
+	 *
+	 * Failing silent keeps the visitor's page intact, but would otherwise leave the site administrator with
+	 * missing OpenGraph tags and nothing to debug from. Logging must never itself break the page.
+	 *
+	 * @param   Throwable  $e  The failure that was swallowed.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 */
+	private function logFailure(Throwable $e): void
+	{
+		try
+		{
+			Log::addLogger(['text_file' => 'socialmagick.log.php'], Log::ALL, ['com_socialmagick']);
+
+			Log::add(
+				sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()),
+				Log::WARNING,
+				'com_socialmagick'
+			);
+		}
+		catch (Throwable)
+		{
+			// Nothing sensible left to do.
+		}
 	}
 
 	/**

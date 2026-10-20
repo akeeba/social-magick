@@ -9,6 +9,7 @@ SocialMagick 3.1.0
 ~ Post-installation cleanup now removes obsolete folders on case-insensitive filesystems (Windows, macOS)
 ~ Errors thrown by custom upgrade handlers are now reported when Joomla's Debug Site setting is on
 ~ Query construction now goes through Helper\DbQuery::create() instead of a repeated inline compatibility check
+~ Errors while adding OpenGraph tags to a page are now logged to logs/socialmagick.log.php instead of being hidden
 # When cleaning one cache failed, the remaining caches were not cleaned either
 # [MEDIUM] The layout URL parameter could make a page include a PHP file from outside the templates folder
 # [MEDIUM] Front-end 500 and failed back-end saves when open_basedir is set and the generated folder is missing

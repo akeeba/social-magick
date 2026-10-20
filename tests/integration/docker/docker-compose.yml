@@ -11,6 +11,15 @@
 
 name: socialmagick-e2e
 
+# The php and php-open-basedir services are the same image; only the INI differs.
+x-php-build: &php-build
+  context: .
+  dockerfile: Dockerfile.php
+  args:
+    PHP_VERSION: "${PHP_VERSION:-8.5}"
+    PUID: "${PUID:-1000}"
+    PGID: "${PGID:-1000}"
+
 services:
   db:
     image: "mysql:${MYSQL_VERSION:-8.4}"
@@ -36,18 +45,25 @@ services:
       retries: 40
 
   php:
-    build:
-      context: .
-      dockerfile: Dockerfile.php
-      args:
-        PHP_VERSION: "${PHP_VERSION:-8.5}"
-        PUID: "${PUID:-1000}"
-        PGID: "${PGID:-1000}"
+    build: *php-build
     volumes:
       - ./www:/var/www/html
     # The site itself has NO route to the internet: it only sees db and web over the internal
     # "backend" network. That keeps every run hermetic (no update checks, no stats pings) and means
     # the optional cloud face-detection back-ends (Google, AWS) can never be reached by accident.
+    networks:
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # A second PHP-FPM, identical except for open_basedir. Apache only sends requests here while a test has
+  # dropped an .htaccess into the site root (see OpenBasedirTest); every other test uses the php service.
+  php-open-basedir:
+    build: *php-build
+    volumes:
+      - ./www:/var/www/html
+      - ./config/php-open-basedir.ini:/usr/local/etc/php/conf.d/zz-open-basedir.ini:ro
     networks:
       - backend
     depends_on:
@@ -69,6 +85,7 @@ services:
       - backend
     depends_on:
       - php
+      - php-open-basedir
 
 networks:
   # Published ports and the host live here.

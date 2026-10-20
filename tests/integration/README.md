@@ -67,7 +67,8 @@ first run.
 |---|---|
 | `db` | MySQL 8.4. Port 33321 is published so the host-side suite can seed fixtures and observe rows. |
 | `php` | PHP-FPM running Joomla and its CLI, with **both** GD (FreeType) and Imagick, because the suite exercises both image renderers. It sits on an internal-only network: no internet access, so no update pings and no accidental calls to the cloud face-detection services. |
-| `web` | Apache 2.4 proxying PHP to `php` over FastCGI. Published on port 8210. |
+| `php-open-basedir` | The same image as `php`, plus `open_basedir` (cPanel-style). Idle unless `OpenBasedirTest` drops an `.htaccess` into the site root that routes `*.php` to it; the test removes the file again in `tearDown()`, so every other test runs on `php`. |
+| `web` | Apache 2.4 proxying PHP to `php` over FastCGI (or to `php-open-basedir`, see above). Published on port 8210. |
 
 Apache only, no NginX: SocialMagick's deny-all `.htaccess` files are defence in depth behind the
 `_JEXEC` guard in every PHP file, and nothing it serves depends on the web server. No mail service:

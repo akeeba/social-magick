@@ -118,10 +118,13 @@ final class ImageGenerator implements DatabaseAwareInterface
 		$this->imageType     = $cParams->get('imagetype', 'jpg') ?: 'jpg';
 		$this->imageResolver = new ImageResolver();
 
-		// Make sure the output folder exists
-		if (!@is_dir($this->outputFolder))
+		// Make sure the output folder exists. The path must be absolute: a relative one resolves against PHP's
+		// working directory (administrator/ in the back-end) and Joomla refuses it under open_basedir.
+		$absoluteOutputFolder = Path::clean(JPATH_PUBLIC . '/' . $this->outputFolder);
+
+		if (!@is_dir($absoluteOutputFolder))
 		{
-			Folder::create($this->outputFolder);
+			Folder::create($absoluteOutputFolder);
 		}
 
 		$rendererType = $cParams->get('library', 'auto');
@@ -416,7 +419,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 		$outputFolder     = trim($this->outputFolder, '/\\');
 		$outputFolder     = str_replace('\\', '/', $outputFolder);
 		$filename         = Path::clean(sprintf("%s/%s/%s.%s",
-			JPATH_ROOT,
+			JPATH_PUBLIC,
 			$outputFolder,
 			md5(
 				$text
@@ -427,7 +430,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 			$this->imageType
 		));
 		$filename         = FileDistributor::ensureDistributed(dirname($filename), basename($filename), $this->folderLevels);
-		$realRelativePath = ltrim(substr($filename, strlen(JPATH_ROOT)), '/');
+		$realRelativePath = ltrim(substr($filename, strlen(JPATH_PUBLIC)), '/');
 		$imageUrl         = Uri::root() . $realRelativePath;
 
 		// If the file exists return early

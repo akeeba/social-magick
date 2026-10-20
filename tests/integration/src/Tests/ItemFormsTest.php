@@ -101,6 +101,29 @@ class ItemFormsTest extends AbstractE2ETestCase
 		$this->assertNoSocialMagickPhpErrors();
 	}
 
+	public function testABackendSaveCreatesTheGeneratedFolderAtTheSiteRootOnly(): void
+	{
+		// The generated images folder is not part of the package. The image generator creates it on demand,
+		// and in the back-end PHP's working directory is administrator/, so a relative path would be
+		// checked (and created) in the wrong place — or, under open_basedir, refused with a fatal error.
+		$this->cli()->run(['rm', '-rf', '/var/www/html/' . self::GENERATED_DIR, '/var/www/html/administrator/media/com_socialmagick']);
+
+		$id     = $this->fixture('articles', 'public');
+		$fields = $this->backendArticleForm($this->superUser(), $id);
+
+		$fields['jform[metakey]'] = 'e2e-generated-folder';
+
+		$response = $this->saveBackendArticle($this->superUser(), $fields);
+
+		$this->assertContains($response->code, [302, 303], 'The save did not complete: ' . $response->summary());
+		$this->assertDirectoryExists($this->sitePath(self::GENERATED_DIR), 'The back-end did not create the generated images folder.');
+		$this->assertDirectoryDoesNotExist(
+			$this->sitePath('administrator/media/com_socialmagick'),
+			'The generated images folder was created relative to administrator/.'
+		);
+		$this->assertNoSocialMagickPhpErrors();
+	}
+
 	public function testTheGroupLimitShowsTheTabToMembersOfTheChosenGroups(): void
 	{
 		// Exactly what the plugin's own Options form stores (usergrouplist, filter="intarray").

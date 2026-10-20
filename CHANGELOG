@@ -11,6 +11,7 @@ SocialMagick 3.1.0
 ~ Query construction now goes through Helper\DbQuery::create() instead of a repeated inline compatibility check
 # When cleaning one cache failed, the remaining caches were not cleaned either
 # [MEDIUM] The layout URL parameter could make a page include a PHP file from outside the templates folder
+# [MEDIUM] Front-end 500 and failed back-end saves when open_basedir is set and the generated folder is missing
 # [MEDIUM] A crafted article id in the URL could make Featured and Archive pages fail with HTTP 500
 # [LOW] Hidden articles' and categories' titles could appear in OpenGraph tags and rendered images
 

@@ -79,11 +79,10 @@ class ScheduledTaskTest extends AbstractE2ETestCase
 
 		[$exitCode, $output] = $this->runTask();
 
-		$this->assertOrKnownIssue(
-			(int) $this->db()->value('SELECT last_exit_code FROM #__scheduler_tasks WHERE id = ?', [$this->taskId]) === 0,
-			14,
-			"The task fails when media/com_socialmagick/generated does not exist: ImagesModel::removeOldImages() lets RecursiveDirectoryIterator throw.\n"
-			. sprintf("scheduler:run exited %d:\n%s", $exitCode, $output)
+		$this->assertSame(
+			0,
+			(int) $this->db()->value('SELECT last_exit_code FROM #__scheduler_tasks WHERE id = ?', [$this->taskId]),
+			sprintf("The task fails when media/com_socialmagick/generated does not exist. scheduler:run exited %d:\n%s", $exitCode, $output)
 		);
 	}
 

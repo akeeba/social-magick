@@ -31,6 +31,13 @@ class ImagesModel extends BaseModel
 	public function removeOldImages(string $olderThan = 'P10D'): void
 	{
 		$path            = $this->getImagesPath();
+
+		// The folder is created on demand; on a site that never rendered an image there is nothing to remove.
+		if (!@is_dir($path))
+		{
+			return;
+		}
+
 		$cutOffTimeStamp = (new DateTime())->sub(new DateInterval($olderThan))->getTimestamp();
 
 		$iterator = new RecursiveIteratorIterator(

@@ -3,6 +3,16 @@
 # All versions are configurable through the .env file (see env.dist):
 #   JOOMLA_VERSION, PHP_VERSION, APACHE_VERSION, MYSQL_VERSION.
 #
+# The php, php-open-basedir and web images are the ones shared by every Akeeba E2E stack. They are
+# built by ../buildfiles/docker/e2e/images.sh — which run.sh calls before bringing the stack up —
+# never by this file, hence `pull_policy: never` and no `build:`. Both PHP services use the -imagick
+# variant, because SocialMagick renders with either GD or Imagick and the suite tests both. Everything
+# specific to SocialMagick is bind-mounted into them: php.ini (plus the open_basedir INI for
+# php-open-basedir). Apache runs on the shared image's default vhost.
+#
+# Every service, the volume and the networks carry the org.akeeba.e2e label, which is what the
+# scheduled ../buildfiles/docker/e2e/maintain.sh prunes by.
+#
 # Do not run this by hand. Use ./run.sh, which scrubs, provisions and tests in
 # one shot. This file only describes the services.
 #
@@ -11,18 +21,13 @@
 
 name: socialmagick-e2e
 
-# The php and php-open-basedir services are the same image; only the INI differs.
-x-php-build: &php-build
-  context: .
-  dockerfile: Dockerfile.php
-  args:
-    PHP_VERSION: "${PHP_VERSION:-8.5}"
-    PUID: "${PUID:-1000}"
-    PGID: "${PGID:-1000}"
+x-e2e-labels: &e2e-labels
+  org.akeeba.e2e: "1"
 
 services:
   db:
     image: "mysql:${MYSQL_VERSION:-8.4}"
+    labels: *e2e-labels
     environment:
       MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-root}"
       MYSQL_DATABASE: "${DB_NAME:-sme2e}"
@@ -45,9 +50,12 @@ services:
       retries: 40
 
   php:
-    build: *php-build
+    image: "akeeba-e2e/php:${PHP_VERSION:-8.5}-imagick"
+    pull_policy: never
+    labels: *e2e-labels
     volumes:
       - ./www:/var/www/html
+      - ./config/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
     # The site itself has NO route to the internet: it only sees db and web over the internal
     # "backend" network. That keeps every run hermetic (no update checks, no stats pings) and means
     # the optional cloud face-detection back-ends (Google, AWS) can never be reached by accident.
@@ -57,12 +65,16 @@ services:
       db:
         condition: service_healthy
 
-  # A second PHP-FPM, identical except for open_basedir. Apache only sends requests here while a test has
-  # dropped an .htaccess into the site root (see OpenBasedirTest); every other test uses the php service.
+  # A second PHP-FPM, identical except for open_basedir: the same image and php.ini, plus one more INI
+  # (loaded after zz-e2e.ini). Apache only sends requests here while a test has dropped an .htaccess
+  # into the site root (see OpenBasedirTest); every other test uses the php service.
   php-open-basedir:
-    build: *php-build
+    image: "akeeba-e2e/php:${PHP_VERSION:-8.5}-imagick"
+    pull_policy: never
+    labels: *e2e-labels
     volumes:
       - ./www:/var/www/html
+      - ./config/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
       - ./config/php-open-basedir.ini:/usr/local/etc/php/conf.d/zz-open-basedir.ini:ro
     networks:
       - backend
@@ -71,11 +83,9 @@ services:
         condition: service_healthy
 
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.web
-      args:
-        APACHE_VERSION: "${APACHE_VERSION:-2.4}"
+    image: "akeeba-e2e/web:${APACHE_VERSION:-2.4}"
+    pull_policy: never
+    labels: *e2e-labels
     ports:
       - "127.0.0.1:${HTTP_PORT:-8210}:80"
     volumes:
@@ -90,9 +100,12 @@ services:
 networks:
   # Published ports and the host live here.
   default:
+    labels: *e2e-labels
   # php's only network. `internal` means no gateway: nothing on it can reach the outside world.
   backend:
     internal: true
+    labels: *e2e-labels
 
 volumes:
   dbdata:
+    labels: *e2e-labels

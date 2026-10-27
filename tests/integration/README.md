@@ -55,8 +55,11 @@ The site is at <http://localhost:8210> (`admin` / `test`) while the stack is up.
 | `--down` | Tear everything down (containers, volumes, web root) and exit. |
 | `-- <args>` | Everything after `--` is passed to PHPUnit verbatim. |
 
-Every run starts by scrubbing any previous stack, volumes and web root, and a run that fails before
-the suite starts tears down what it built. A previous crashed run can never leak into the next one.
+Every run starts by scrubbing any previous stack, volumes and web root, and brings the stack down —
+containers, networks and the database volume — however it ends: the suite finishing, a failed step,
+or Ctrl-C. Only `--keep-containers` and `--no-tests` leave it up. After a passing run `docker/www/` is
+deleted too; after a failure it is left for inspection, and the next run clears it. A previous
+crashed run can never leak into the next one.
 
 Local overrides go in `docker/.env`, which `run.sh` creates from the committed `docker/env.dist` on
 first run.
@@ -69,6 +72,16 @@ first run.
 | `php` | PHP-FPM running Joomla and its CLI, with **both** GD (FreeType) and Imagick, because the suite exercises both image renderers. It sits on an internal-only network: no internet access, so no update pings and no accidental calls to the cloud face-detection services. |
 | `php-open-basedir` | The same image as `php`, plus `open_basedir` (cPanel-style). Idle unless `OpenBasedirTest` drops an `.htaccess` into the site root that routes `*.php` to it; the test removes the file again in `tearDown()`, so every other test runs on `php`. |
 | `web` | Apache 2.4 proxying PHP to `php` over FastCGI (or to `php-open-basedir`, see above). Published on port 8210. |
+
+The `php`, `php-open-basedir` and `web` images are not built here. They are the `akeeba-e2e/*` images
+every Akeeba E2E stack shares, defined in the sibling `buildfiles` repository under `docker/e2e/` (see
+its `README.md`): both PHP services run `akeeba-e2e/php:<PHP_VERSION>-imagick`, and `web` runs
+`akeeba-e2e/web` on its default vhost (`AllowOverride All`, which `OpenBasedirTest`'s `.htaccess`
+relies on). `run.sh` calls `../buildfiles/docker/e2e/images.sh ensure` for each before bringing the
+stack up, which builds an image only when it is missing or its Dockerfile changed. SocialMagick's own
+settings are bind-mounted into them: `docker/config/php.ini` into both PHP services, and
+`docker/config/php-open-basedir.ini` into `php-open-basedir` only. A PHP extension the suite needs
+goes into that shared image, never into a project-local Dockerfile.
 
 Apache only, no NginX: SocialMagick's deny-all `.htaccess` files are defence in depth behind the
 `_JEXEC` guard in every PHP file, and nothing it serves depends on the web server. No mail service:

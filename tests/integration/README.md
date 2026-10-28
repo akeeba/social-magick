@@ -18,7 +18,7 @@ Docker). This directory is the other layer.
 - **Phing** on the `PATH`, to build the installable package (`phing git`). Not needed with
   `--skip-build` if `release/pkg_socialmagick-*.zip` already exists.
 - The shared buildfiles checked out next to this repository (`../buildfiles`), as for any build.
-- `curl`, `unzip`, `jq` and `gunzip` on the host (to resolve and fetch Joomla releases).
+- `unzip` and `getcms` from `../buildfiles` (run `composer install` there), to resolve and fetch Joomla releases.
 
 ## Quick start
 

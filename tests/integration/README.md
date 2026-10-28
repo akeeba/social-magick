@@ -47,7 +47,7 @@ The site is at <http://localhost:8210> (`admin` / `test`) while the stack is up.
 |---|---|
 | `-j`, `--joomla=VERSION` | Joomla version to test: full (`6.1.3`), branch (`6.1`) or major (`6`). |
 | `-p`, `--php=VERSION` | PHP version of the `php` container, e.g. `8.1`, `8.5`. |
-| `--matrix` | Run every Joomla/PHP pair in `JOOMLA_MATRIX` (see `docker/env.dist`), then exit. |
+| `--matrix` | Run every Joomla/PHP pair in the committed `JOOMLA_MATRIX`, then exit. |
 | `-f`, `--filter=NAME` | Passed through to PHPUnit's `--filter`. |
 | `--skip-build` | Do not run `phing git`; install the newest `release/pkg_socialmagick-*.zip`. |
 | `--keep-containers` | Leave the stack up after the run (default: torn down). |
@@ -135,16 +135,27 @@ installer, `component/script.socialmagick.php`: **PHP 8.1 to 8.6, Joomla 5.4.0 u
 6.3**. `run.sh` reads the bounds from that installer script, the same place the installer reads them,
 and refuses a version outside them before touching Docker.
 
-`JOOMLA_MATRIX="5.4:8.1,8.5 6.0:8.3,8.5 6.1:8.3,8.5"` — the edges of the range, not a cross product:
+The Joomla/PHP environments are **committed, not configured**. `JOOMLA_MATRIX` lives in
+`docker/e2e/matrix` of the sibling `buildfiles` repository, shared by every Joomla project, and is
+currently:
+
+| Joomla | PHP | |
+|---|---|---|
+| 5.4 | 8.1 | The oldest Joomla and PHP this project supports |
+| 6 | 8.5 | The latest stable Joomla 6 (`6` resolves to it) on the newest PHP |
+
+They are deliberately not in `env.dist` or `.env`: `.env` is git-ignored and copied once, so anything in
+it goes stale and differs between machines. `run.sh` sources the committed files after `.env`, so a
+stale `.env` cannot shadow them. For a one-off, use `run.sh --joomla=6.0 --php=8.3`; to change what
+everybody tests, edit the committed file and let `audit-e2e-matrix` check the result.
 
 - **Joomla 5.4** is the declared floor, and the only branch still running on **PHP 8.1** (Joomla 6
   requires 8.3). Two code paths fork on the major version and are exercised by the suite:
   `ViewBehavioursTrait::behaviourMultiselect()` (`HTMLHelper` `behavior.multiselect` on 5, script
   options plus the web asset on 6 — the templates list) and `LegacyObjectTrait` (Joomla 5's
   `CMSObject::getProperties()` versus plain public properties — the template edit form).
-- **Joomla 6.0** is the first release of the new major.
-- **Joomla 6.1** is the newest released branch and the day-to-day default. 6.2 is inside the declared
-  range but not yet released; add `6.2:8.3,8.5` when it ships.
+- **The latest Joomla 6** is the newest released branch and the day-to-day default. Joomla 6.0 is no
+  longer in the matrix; use `--joomla=6.0 --php=8.3` for it.
 - **PHP 8.1 and 8.5** bracket both image renderers: GD's and Imagick's behaviour (and their PHP
   bindings) differ across that span, and every image test runs through one or both of them. 8.5 is
   the newest `php:*-fpm` image, so it is the practical ceiling even though 8.6 is claimed.
@@ -153,8 +164,3 @@ A green run on the default pair alone says nothing about Joomla 5.4 or PHP 8.1. 
 before a release. When a new PHP or Joomla release ships, or the declared range moves, realign the
 matrix with the `audit-e2e-matrix` workflow rather than editing version numbers piecemeal.
 
-### Not covered
-
-- A Joomla 5+ "public folder" installation (`JPATH_PUBLIC` ≠ `JPATH_ROOT`); see `known-issues.md`.
-- PostgreSQL; the stack is MySQL only.
-- The cloud face-detection back-ends (Google, AWS), which would need credentials and the internet.

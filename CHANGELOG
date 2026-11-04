@@ -20,6 +20,7 @@ SocialMagick 3.1.0
 # [LOW] An unused helper that saves the component's settings would have crashed on sites without Akeeba Backup
 # [LOW] With no usable image library, saving an article still tried to generate its automatic images
 # [LOW] Some translations merged two options' text into one, or were flagged by Joomla's language debugger
+# [LOW] A few template options were not translated in the languages other than English
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

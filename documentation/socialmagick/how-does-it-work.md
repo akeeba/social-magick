@@ -37,6 +37,11 @@ set OpenGraph options override the settings set in less specific places.
 At the least specific place, we have the options you set in the component's **Options** page, and the options you set in
 each Template. These define the base set of options. Everything more specific than that will override them.
 
+> [!NOTE]
+> Until you save the component's Options for the first time, the base set is "everything off": SocialMagick adds no
+> OpenGraph data, except for the categories, content items and menu items which set their own options. See [After
+> installing](installation-updates-upgrades.md#after-installing) for the reason, and how to switch SocialMagick on.
+
 At the next level we have **Categories**. A category can override the options from the base set, as well as the options
 set in its parent category. That is to say, if you have subcategories then the subcategory your displayed content item
 belongs to overrides the options of its parent category.

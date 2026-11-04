@@ -80,6 +80,52 @@ upload and the installation. After a short while, Joomla!™ will tell you that 
 If the installation did not work, please take a look at [our installation troubleshooting
 instructions](https://www.akeeba.com/documentation/brs/troubleshooting.html).
 
+#### <a id="after-installing"></a>After installing: SocialMagick does nothing until you save its Options
+
+> [!IMPORTANT]
+> A newly installed Akeeba SocialMagick **does not add any OpenGraph data to your site** until you save its Options at
+> least once. This is intentional.
+
+Until you save the component's Options, SocialMagick adds nothing to your site's pages: no OpenGraph image, title,
+description, URL or site name, no X (Twitter) or Facebook tags, and no `og:` prefix on the page's `<html>` tag.
+
+The reason is caching. Social media sites and messaging apps (Facebook, X, Apple Messages, Slack, Discord, and so on)
+fetch a page's OpenGraph image the first time someone shares a link to it, then keep it in their cache, often for weeks.
+You cannot make them forget it. If SocialMagick started generating images the moment you installed it, every page shared
+before you had a chance to set it up would be stuck with an image made from the example template, one you never chose.
+
+There is one exception. If you have already set SocialMagick options on a specific article, category, contact, or menu
+item (the OpenGraph tab of its edit page), those options apply straight away, because they are an explicit choice you
+made for that item. If you selected a Template there, that item also gets a generated OpenGraph image.
+
+##### The notices you will see
+
+While SocialMagick's Options have never been saved, it reminds you in two places:
+
+* **The SocialMagick Templates page** (Components, SocialMagick) shows a yellow notice titled _SocialMagick is not
+  active yet_. Users allowed to change SocialMagick's Options also see a **Configure SocialMagick** button.
+* **Joomla's Post-installation Messages** (System, Post-installation Messages) show a message with the same title and a
+  **Configure SocialMagick** button. If the page shows Joomla's own messages, select SocialMagick in the drop-down at the
+  top.
+
+##### How to handle them
+
+1. Click **Configure SocialMagick** on either notice, or the **Options** button in the toolbar of the SocialMagick
+   Templates page.
+2. Review the options. At the very least, decide whether you want **Generate OpenGraph Images By Default**, choose
+   the **Default Template** you want used for your pages, and review the **OpenGraph Tags** tab.
+3. Click **Save** or **Save & Close**.
+
+Saving the Options is what switches SocialMagick on, even if you did not change anything. Both notices disappear as
+soon as you have done so.
+
+If you only want OpenGraph data on a few items you have configured individually, you do not have to save the Options:
+those items already work. In that case you can hide the post-installation message with its **Hide this message**
+button; the notice on the Templates page stays until the Options are saved.
+
+Updating SocialMagick does not change any of this. If you have saved its Options before, updating keeps your site working
+as it did. If you never had, you will see the notices after the update.
+
 #### <a id="installation-troubleshoot"></a>Troubleshooting the installation
 
 Please note that extensions installation is performed by Joomla itself, not code that we have written ourselves. If you

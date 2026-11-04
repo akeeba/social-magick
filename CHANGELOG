@@ -29,6 +29,7 @@ SocialMagick 3.1.0
 # [LOW] Uninstalling SocialMagick left its templates table behind in the database
 # [LOW] On sites with a separate public folder, generated images were saved outside it and their og:image links broke
 # [LOW] Automatic article images could not be found by the media field when editing the article again
+# [LOW] Saving a template logged a PHP warning
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

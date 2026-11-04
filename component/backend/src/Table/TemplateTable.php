@@ -73,12 +73,14 @@ class TemplateTable extends AbstractTable
 	/**
 	 * Called after the store operation is performed.
 	 *
-	 * @param   bool  &$result       Indicates the success or failure of the store operation.
-	 * @param   bool  &$updateNulls  Determines whether null values should be updated.
+	 * AbstractTable passes the store() arguments to onAfter* hooks by value; only $result is a reference.
+	 *
+	 * @param   bool  &$result      Indicates the success or failure of the store operation.
+	 * @param   bool  $updateNulls  Determines whether null values should be updated.
 	 *
 	 * @return  void
 	 */
-	protected function onAfterStore(bool &$result, bool &$updateNulls): void
+	protected function onAfterStore(bool &$result, bool $updateNulls): void
 	{
 		$this->params = new Registry($this->params ?: '{}');
 	}

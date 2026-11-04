@@ -188,12 +188,9 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		$this->superUser()->post('administrator/index.php?option=com_socialmagick&view=template', $this->encodeForm($fields));
 
 		$this->assertNotNull($this->db()->row("SELECT id FROM #__socialmagick_templates WHERE title = 'E2E Warning-free Template'"));
-		$this->assertOrKnownIssue(
-			$this->newSocialMagickPhpErrors() === [],
-			17,
-			"Saving a template logs PHP warnings. AbstractTable::store() passes \$updateNulls by value to TemplateTable::onAfterStore(bool &\$result, bool &\$updateNulls):\n"
-			. implode("\n", $this->newSocialMagickPhpErrors())
-		);
+		// AbstractTable::store() passes $updateNulls by value to onAfterStore(); a hook declaring it by
+		// reference makes PHP log a warning on every save.
+		$this->assertNoSocialMagickPhpErrors('Saving a template must not log PHP warnings.');
 	}
 
 	public function testEditingAnExistingTemplateLoadsItsParameters(): void

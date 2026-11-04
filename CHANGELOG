@@ -18,6 +18,7 @@ SocialMagick 3.1.0
 # [LOW] Hidden articles' and categories' titles could appear in OpenGraph tags and rendered images
 # [LOW] Pages never carried the og:url OpenGraph tag
 # [LOW] An unused helper that saves the component's settings would have crashed on sites without Akeeba Backup
+# [LOW] With no usable image library, saving an article still tried to generate its automatic images
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

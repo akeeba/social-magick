@@ -325,7 +325,7 @@ final class Articles extends AbstractPlugin
 			// Is automatic image generation enabled?
 			$autoImage = $params['autoimage_generate'] ?? 'never';
 
-			if ($autoImage === 'never' && !$imageGenerator->isAvailable())
+			if ($autoImage === 'never' || !$imageGenerator->isAvailable())
 			{
 				// Nope. We are not supposed to generate images automatically. Go away.
 				return;

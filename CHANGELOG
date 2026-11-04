@@ -32,6 +32,7 @@ SocialMagick 3.1.0
 # [LOW] Saving a template logged a PHP warning
 # [LOW] The front-end preview button showed no image on pages whose only image tag was twitter:image
 # [LOW] Templates never recorded when they were last modified or by whom
+# [LOW] The top-level SocialMagick item in the administrator menu led to a 404 error page
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

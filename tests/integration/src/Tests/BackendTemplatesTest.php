@@ -139,11 +139,7 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		{
 			$page = $this->superUser()->get('administrator/' . $link);
 
-			$this->assertOrKnownIssue(
-				$page->code === 200,
-				16,
-				sprintf('The installed administrator menu item "%s" answers HTTP %d: the manifest\'s <menu view="items"> names a view that does not exist.', $link, $page->code)
-			);
+			$this->assertSame(200, $page->code, sprintf('The installed administrator menu item "%s" does not work.', $link));
 		}
 	}
 

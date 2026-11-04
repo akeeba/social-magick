@@ -19,7 +19,7 @@
     <namespace path="src">Akeeba\Component\SocialMagick</namespace>
 
     <administration>
-        <menu view="items">COM_SOCIALMAGICK</menu>
+        <menu view="templates">COM_SOCIALMAGICK</menu>
 
         <submenu>
             <menu view="templates">COM_SOCIALMAGICK_TITLE_TEMPLATES</menu>

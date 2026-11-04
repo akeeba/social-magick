@@ -55,11 +55,10 @@ class UninstallTest extends AbstractE2ETestCase
 				[static::$config->getDbPrefix() . 'socialmagick_templates']
 			);
 
-			$this->assertOrKnownIssue(
-				(int) $table === 0,
-				9,
-				'Uninstalling leaves #__socialmagick_templates behind: component/socialmagick.xml\'s <uninstall> runs install.mysql.utf8.sql '
-				. '(CREATE TABLE IF NOT EXISTS …) instead of uninstall.mysql.utf8.sql.'
+			$this->assertSame(
+				0,
+				(int) $table,
+				'Uninstalling left #__socialmagick_templates behind: the component manifest\'s <uninstall> must run uninstall.*.sql.'
 			);
 		}
 		finally
@@ -75,8 +74,8 @@ class UninstallTest extends AbstractE2ETestCase
 	 */
 	private function reinstall(): void
 	{
-		// Clean up after an uninstall that left the table, so the reinstall starts from the state a
-		// working uninstall would have produced.
+		// Clean up after an uninstall that failed part-way and left the table, so the reinstall starts
+		// from the state a working uninstall produces.
 		$this->db()->query(sprintf('DROP TABLE IF EXISTS `%ssocialmagick_templates`', static::$config->getDbPrefix()));
 
 		$packages = glob(\dirname(__DIR__, 4) . '/release/pkg_socialmagick-*.zip') ?: [];

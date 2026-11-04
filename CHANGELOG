@@ -25,6 +25,7 @@ SocialMagick 3.1.0
 # [LOW] Some translations merged two options' text into one, or were flagged by Joomla's language debugger
 # [LOW] A few template options were not translated in the languages other than English
 # [LOW] SocialMagick overwrote OpenGraph and Twitter tags set by others when its Force option had never been saved
+# [LOW] Uninstalling SocialMagick left its templates table behind in the database
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

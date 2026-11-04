@@ -48,7 +48,7 @@ final class ImageResolver
 	];
 
 	/**
-	 * The site's public root (normally JPATH_PUBLIC), used to resolve relative paths.
+	 * The site's public root (JPATH_PUBLIC unless the caller passes another), used to resolve relative paths.
 	 */
 	private string $root;
 
@@ -59,7 +59,7 @@ final class ImageResolver
 
 	public function __construct(?string $publicRoot = null)
 	{
-		$this->root = $publicRoot ?? (defined('JPATH_PUBLIC') ? JPATH_PUBLIC : JPATH_ROOT);
+		$this->root = $publicRoot ?? JPATH_PUBLIC;
 
 		$this->rootReal = realpath($this->root) ?: $this->root;
 	}

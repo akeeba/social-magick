@@ -30,6 +30,7 @@ SocialMagick 3.1.0
 # [LOW] On sites with a separate public folder, generated images were saved outside it and their og:image links broke
 # [LOW] Automatic article images could not be found by the media field when editing the article again
 # [LOW] Saving a template logged a PHP warning
+# [LOW] The front-end preview button showed no image on pages whose only image tag was twitter:image
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

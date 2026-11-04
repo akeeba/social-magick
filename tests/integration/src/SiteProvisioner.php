@@ -333,16 +333,22 @@ class SiteProvisioner
 	 * resetPlugins() leaves it alone; provisioning installs it disabled.
 	 *
 	 * @param   bool   $enabled  The new state.
-	 * @param   array  $tags     property => content. Defaults to self::OG_FIXTURE_TAGS.
+	 * @param   array  $tags     property => content, set as `<meta property>`. Defaults to self::OG_FIXTURE_TAGS.
+	 * @param   array  $names    name => content, set as `<meta name>` (e.g. `twitter:*`). None by default.
 	 *
 	 * @return  void
 	 * @since   3.1.0
 	 */
-	public function setOgFixtureEnabled(bool $enabled, array $tags = self::OG_FIXTURE_TAGS): void
+	public function setOgFixtureEnabled(bool $enabled, array $tags = self::OG_FIXTURE_TAGS, array $names = []): void
 	{
+		$params = [
+			'tags'  => $enabled && $tags !== [] ? $tags : new \stdClass(),
+			'names' => $enabled && $names !== [] ? $names : new \stdClass(),
+		];
+
 		$this->db()->query(
 			"UPDATE #__extensions SET enabled = ?, params = ? WHERE type = 'plugin' AND folder = 'system' AND element = 'e2eogfixture'",
-			[$enabled ? 1 : 0, json_encode(['tags' => $enabled ? $tags : new \stdClass()])]
+			[$enabled ? 1 : 0, json_encode($params)]
 		);
 	}
 

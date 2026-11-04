@@ -218,17 +218,18 @@ abstract class AbstractE2ETestCase extends TestCase
 	 *
 	 * Enables the fixture plugin plg_system_e2eogfixture, which sets the tags before SocialMagick runs.
 	 *
-	 * @param   array  $tags  property => content.
+	 * @param   array  $tags   property => content, set as `<meta property>`.
+	 * @param   array  $names  name => content, set as `<meta name>` (e.g. `twitter:*`).
 	 *
 	 * @return  void
 	 * @since   3.1.0
 	 * @see     SiteProvisioner::setOgFixtureEnabled()
 	 */
-	protected function enableOgFixture(array $tags = SiteProvisioner::OG_FIXTURE_TAGS): void
+	protected function enableOgFixture(array $tags = SiteProvisioner::OG_FIXTURE_TAGS, array $names = []): void
 	{
 		$this->dirty['ogFixture'] = true;
 
-		static::$fixtures->setOgFixtureEnabled(true, $tags);
+		static::$fixtures->setOgFixtureEnabled(true, $tags, $names);
 	}
 
 	// -----------------------------------------------------------------------

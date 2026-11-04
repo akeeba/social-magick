@@ -211,7 +211,7 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 
 		// Get the OpenGraph preview information
 		$imageLink   = $document->getMetaData('og:image', 'property')
-			?: $document->getMetaData('twitter:image', 'property')
+			?: $document->getMetaData('twitter:image', 'name')
 				?: null;
 		$title       = $document->getMetaData('og:title', 'property')
 			?: $document->getTitle()

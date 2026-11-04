@@ -73,6 +73,34 @@ class PreviewButtonTest extends AbstractE2ETestCase
 		);
 	}
 
+	public function testThePreviewFallsBackToTheTwitterImage(): void
+	{
+		// A page whose only image tag is a twitter:image set by another extension: SocialMagick renders
+		// no image of its own, and nothing sets og:image. Twitter tags are <meta name>, not <meta property>.
+		$twitterImage = 'https://seo-extension.example.com/images/twitter-only.png';
+
+		$this->setComponentParams(['generate_images' => '0']);
+		$this->enableOgFixture([], ['twitter:image' => $twitterImage]);
+
+		$page  = $this->frontendPage($this->frontendAs('admin'), $this->articleQuery('public'));
+		$xpath = $this->xpath($page);
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertSame(0, $xpath->query('//meta[@property="og:image"]')->length, $this->ogSummary($page));
+		$this->assertSame(
+			$twitterImage,
+			$xpath->query('//meta[@name="twitter:image"]')->item(0)?->getAttribute('content'),
+			$this->ogSummary($page)
+		);
+
+		$this->assertStringContainsString(
+			'<img src="' . htmlspecialchars($twitterImage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"',
+			$this->previewDialog($page),
+			'The preview does not fall back to the twitter:image when the page has no og:image.'
+		);
+		$this->assertNoSocialMagickPhpErrors();
+	}
+
 	public function testThePreviewEscapesTheItemText(): void
 	{
 		$id = $this->fixture('articles', 'public');

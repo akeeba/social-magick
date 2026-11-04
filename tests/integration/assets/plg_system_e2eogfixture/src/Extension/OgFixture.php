@@ -20,8 +20,9 @@ use Joomla\Event\SubscriberInterface;
  *
  * It runs on onBeforeRender at a priority above SocialMagick's system plugin, so its tags are already on
  * the document when SocialMagick decides whether to add its own. The tags come from the plugin's `tags`
- * parameter (property => content), which SiteProvisioner::setOgFixtureEnabled() writes; tests enable it
- * only for as long as they need it, and provisioning installs it disabled.
+ * parameter (property => content, written as `<meta property>`) and `names` parameter (name => content,
+ * written as `<meta name>`, as Twitter tags are), which SiteProvisioner::setOgFixtureEnabled() writes; tests
+ * enable it only for as long as they need it, and provisioning installs it disabled.
  *
  * @since 3.1.0
  */
@@ -53,6 +54,11 @@ final class OgFixture extends CMSPlugin implements SubscriberInterface
 		foreach ((array) $this->params->get('tags', []) as $property => $content)
 		{
 			$document->setMetaData((string) $property, (string) $content, 'property');
+		}
+
+		foreach ((array) $this->params->get('names', []) as $name => $content)
+		{
+			$document->setMetaData((string) $name, (string) $content, 'name');
 		}
 	}
 }

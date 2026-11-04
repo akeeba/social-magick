@@ -17,6 +17,7 @@ SocialMagick 3.1.0
 # [LOW] The scheduled task to remove old images failed if no image had ever been generated
 # [LOW] Hidden articles' and categories' titles could appear in OpenGraph tags and rendered images
 # [LOW] Pages never carried the og:url OpenGraph tag
+# [LOW] An unused helper that saves the component's settings would have crashed on sites without Akeeba Backup
 
 SocialMagick 3.0.4
 --------------------------------------------------------------------------------

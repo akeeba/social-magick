@@ -76,17 +76,22 @@ class ComponentParams
 			$components = $refProp->getValue();
 		}
 
-		$components['com_akeebabackup']->params = $params;
-
-		if (version_compare(PHP_VERSION, '8.3.0', 'ge'))
+		// The cache is keyed by the option we were actually asked to save. It used to say
+		// 'com_akeebabackup' here — a copy-paste from that product — which on any site without Akeeba
+		// Backup installed made this an assignment to null, i.e. a fatal error.
+		if (isset($components[$option]) && is_object($components[$option]))
 		{
-			$refClass->setStaticPropertyValue('components', $components);
-		}
-		else
-		{
-			$refProp->setValue($components);
-		}
+			$components[$option]->params = $params;
 
+			if (version_compare(PHP_VERSION, '8.3.0', 'ge'))
+			{
+				$refClass->setStaticPropertyValue('components', $components);
+			}
+			else
+			{
+				$refProp->setValue($components);
+			}
+		}
 	}
 
 }

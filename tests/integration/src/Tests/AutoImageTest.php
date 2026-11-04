@@ -59,12 +59,11 @@ class AutoImageTest extends AbstractE2ETestCase
 
 		// The core media field's format: a site-relative URL plus a #joomlaImage:// fragment naming the
 		// PROVIDER-QUALIFIED adapter ("local-images"), which is what the media field and Media Manager
-		// resolve when the article is edited again.
-		$this->assertOrKnownIssue(
-			str_contains($intro, '#joomlaImage://local-images/socialmagick/'),
-			15,
-			'The generated image is stored as "' . $intro . '": MediaProviderHelper::mediaUriToMediaFieldWeirdUriThing() uses '
-			. 'AdapterInterface::getAdapterName() ("images") instead of the provider-qualified "local-images".'
+		// resolve when the article is edited again, followed by the image's width and height.
+		$this->assertMatchesRegularExpression(
+			'@^' . preg_quote($path, '@') . '#joomlaImage://local-images/socialmagick/[^/?#]+\?width=[1-9]\d*&height=[1-9]\d*$@',
+			$intro,
+			'The generated image is not stored in the core media field\'s format.'
 		);
 	}
 

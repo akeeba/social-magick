@@ -321,7 +321,7 @@ final class MediaProviderHelper
 	 * Basically, it takes this:
 	 * local-images:/some/thing/or/another.jpg
 	 * and converts it to this:
-	 * images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg
+	 * images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg?width=1200&height=630
 	 *
 	 * It's an image URL relative to the site's root with a fragment which has YET ANOTHER Media Manager image URI
 	 * format. Joomla. Consistency. Pick one. We have three (four with the nominal absolute URL) different ways to
@@ -337,7 +337,7 @@ final class MediaProviderHelper
 	public function mediaUriToMediaFieldWeirdUriThing(string $mediaUri): string
 	{
 		// I have local-images:/some/thing/or/another.jpg
-		// I want images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg
+		// I want images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg?width=…&height=…
 
 		$mediaInfo = $this->splitMediaPath($mediaUri);
 		$adapter   = $this->getAdapter($mediaInfo['adapter']);
@@ -346,7 +346,27 @@ final class MediaProviderHelper
 		$rootUrl = Uri::root(false);
 
 		$url = str_starts_with($absoluteUrl, $rootUrl) ? substr($absoluteUrl, strlen($rootUrl)) : $absoluteUrl;
-		$suffix = '#joomlaImage://' . $adapter->getAdapterName() . '/' . ltrim($path, '/');
+
+		// The fragment names the provider-qualified adapter (local-images), as in the media URI, not the bare
+		// AdapterInterface::getAdapterName() (images): the media field cannot resolve the latter.
+		$suffix = '#joomlaImage://' . $mediaInfo['adapter'] . '/' . ltrim($path, '/');
+
+		// Like the core media field, append the image's dimensions when the adapter knows them.
+		try
+		{
+			$fileInfo = $adapter->getFile($path);
+			$width    = (int) ($fileInfo->width ?? 0);
+			$height   = (int) ($fileInfo->height ?? 0);
+
+			if ($width > 0 && $height > 0)
+			{
+				$suffix .= '?width=' . $width . '&height=' . $height;
+			}
+		}
+		catch (Exception)
+		{
+			// Dimensions are optional; the media field copes without them.
+		}
 
 		if (!str_contains($url, '#'))
 		{

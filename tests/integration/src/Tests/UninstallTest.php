@@ -29,6 +29,10 @@ class UninstallTest extends AbstractE2ETestCase
 
 		$this->assertGreaterThan(0, $packageId, 'pkg_socialmagick is not installed.');
 
+		$postInstallMessages = "SELECT COUNT(*) FROM #__postinstall_messages WHERE language_extension = 'com_socialmagick'";
+
+		$this->assertGreaterThan(0, (int) $this->db()->value($postInstallMessages), 'No post-installation message to clean up.');
+
 		try
 		{
 			[$exitCode, $output] = $this->cli()->joomla(['extension:remove', (string) $packageId, '-n']);
@@ -43,6 +47,8 @@ class UninstallTest extends AbstractE2ETestCase
 
 			$this->assertSame([], $left, 'Extensions were left behind.');
 			$this->assertDirectoryDoesNotExist($this->sitePath('administrator/components/com_socialmagick'));
+
+			$this->assertSame(0, (int) $this->db()->value($postInstallMessages), 'Post-installation messages were left behind.');
 
 			$table = $this->db()->value(
 				'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',

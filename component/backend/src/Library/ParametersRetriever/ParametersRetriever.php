@@ -134,9 +134,10 @@ final class ParametersRetriever implements DatabaseAwareInterface
 	 */
 	public function getApplicableOGParameters(?MenuItem $activeMenuItem = null, ?Input $input = null, array $overrides = []): array
 	{
-		// Start with the hard-coded defaults, and their component Options overrides.
-		$cParams = ComponentHelper::getParams('com_socialmagick');
-		$params  = array_merge($this->defaultParameters, $cParams->toArray());
+		// Start with the hard-coded defaults, and the site-wide ones (all off until the Options are saved).
+		$cParams    = ComponentHelper::getParams('com_socialmagick');
+		$configured = SiteDefaults::isConfigured($cParams);
+		$params     = SiteDefaults::base($this->defaultParameters, $cParams->toArray());
 
 		// Apply item overrides
 		PluginHelper::importPlugin('socialmagick');
@@ -165,6 +166,10 @@ final class ParametersRetriever implements DatabaseAwareInterface
 
 		// Apply menu item overrides (uses the correct prefix)
 		$params = $this->inheritanceAwareMerge($params, $this->getMenuParameters($activeMenuItem, $menuParamPrefix));
+
+		// On an unconfigured site, an item which picks its own template opts in to an image. Must run
+		// before the default template is filled in below.
+		$params = SiteDefaults::applyItemTemplateOptIn($params, $configured);
 
 		/**
 		 * Get the effective template ID.

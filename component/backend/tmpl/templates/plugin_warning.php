@@ -30,3 +30,20 @@ $returnUrl = base64_encode('index.php?option=com_socialmagick&view=' . $this->ge
 		</p>
 	</div>
 <?php endif; ?>
+
+<?php if (!$this->isConfigured): ?>
+	<div class="alert alert-warning" id="socialMagickNotConfigured">
+		<h3 class="alert-heading">
+			<span class="fa fa-moon" aria-hidden="true"></span>
+			<?= Text::_('COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_TITLE'); ?>
+		</h3>
+		<p><?= Text::_('COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_DESCRIPTION'); ?></p>
+		<?php if ($this->canConfigure): ?>
+			<a class="btn btn-primary"
+			   href="<?= Route::_('index.php?option=com_config&view=component&component=com_socialmagick&return=' . urlencode($returnUrl)); ?>">
+				<span class="fa fa-cog" aria-hidden="true"></span>
+				<?= Text::_('COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_ACTION'); ?>
+			</a>
+		<?php endif; ?>
+	</div>
+<?php endif; ?>

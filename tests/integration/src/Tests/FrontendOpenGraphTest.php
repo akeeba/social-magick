@@ -274,22 +274,58 @@ class FrontendOpenGraphTest extends AbstractE2ETestCase
 		$this->assertSame('1234567890', $this->meta($page, 'fb:app_id'));
 	}
 
-	public function testUnsavedOptionsBehaveLikeTheDocumentedDefaults(): void
+	public function testAnUnconfiguredSiteAddsNothingToItsPages(): void
 	{
-		// A fresh install: the package installer never writes com_socialmagick's params, so they stay
-		// empty until an administrator happens to open Options and click Save. config.xml documents
-		// "Generate images: Yes" and "OpenGraph title: Yes" as the defaults.
+		// A fresh install: com_socialmagick's Options were never saved. By design SocialMagick stays
+		// dormant until they are — downstream consumers cache the first og:image they see, so it must
+		// not stamp every page with an example template's image (see SiteDefaults).
 		$this->replaceComponentParams([]);
+		$this->clearGeneratedImages();
 
-		$page = $this->frontendPage($this->newBrowser(), $this->articleQuery('public'));
+		foreach (['home page' => [], 'article' => $this->articleQuery('public')] as $label => $query)
+		{
+			$page = $this->frontendPage($this->newBrowser(), $query);
 
-		$this->assertNotServerError($page);
-		$this->assertOrKnownIssue(
-			$this->meta($page, 'og:image') !== null && $this->meta($page, 'og:title') !== null,
-			7,
-			"Until Options is saved once, no og:image or og:title is emitted: the code's fallback defaults are '-1' (inherit), not config.xml's. "
-			. $this->ogSummary($page)
-		);
+			$this->assertSame(200, $page->code, $page->summary());
+
+			$ours = array_values(array_filter(
+				array_keys($this->metaTags($page)),
+				static fn(string $key): bool => (bool) preg_match('/^(og|twitter|fb):/', $key)
+			));
+
+			$this->assertSame([], $ours, sprintf('The %s carries OpenGraph data. %s', $label, $this->ogSummary($page)));
+			$this->assertStringNotContainsString('prefix="og:', $page->body, sprintf('The %s carries the og: prefix.', $label));
+		}
+
+		$this->assertSame([], $this->generatedImages(), 'An unconfigured site generated images.');
+		$this->assertNoSocialMagickPhpErrors();
+	}
+
+	public function testOnAnUnconfiguredSiteAnItemOverrideStillApplies(): void
+	{
+		$this->replaceComponentParams([]);
+		$this->clearGeneratedImages();
+
+		// The "override" article sets its own og:title and picks template 4 ("Logo", 1200×630).
+		$page = $this->frontendPage($this->newBrowser(), $this->articleQuery('override'));
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertSame('E2E custom OpenGraph title', $this->meta($page, 'og:title'), $this->ogSummary($page));
+
+		// Picking a template opts the item in to an image.
+		$image = $this->fetchImage((string) $this->meta($page, 'og:image'));
+
+		$this->assertSame(200, $image['code'], $this->ogSummary($page));
+		$this->assertSame([1200, 630], [$image['width'], $image['height']]);
+
+		// What the item did not set stays off: the site-wide settings are still dormant.
+		$this->assertNull($this->meta($page, 'og:url'), $this->ogSummary($page));
+		$this->assertNull($this->meta($page, 'og:site_name'), $this->ogSummary($page));
+		$this->assertNull($this->meta($page, 'twitter:card'), $this->ogSummary($page));
+
+		// The page does carry og: tags, so it gets the prefix.
+		$this->assertStringContainsString('prefix="og:', $page->body);
+		$this->assertNoSocialMagickPhpErrors();
 	}
 
 	public function testDisablingTheComponentSilencesTheSystemPlugin(): void

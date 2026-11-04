@@ -24,6 +24,16 @@ There is a PHPUnit test suite in `tests/`. PHPUnit must be installed globally vi
 4. The system plugin passes collected data to `ImageGenerator`, which renders the OG image using the selected template.
 5. `OGTagsHelper` injects the resulting `og:image` and other meta tags into the HTML document.
 
+### Dormant until configured (intended behaviour)
+
+A new installation emits **no** OpenGraph data until an administrator saves the component's Options
+(detected by `generate_images` being present in the saved params; see `SiteDefaults`). Never "fix" this by
+seeding the Options on install or making the code fall back to `config.xml`'s defaults: downstream consumers
+(Facebook, iMessage, Slack, …) cache the first `og:image` they see, so switching every page on with the demo
+template would leave sites with images they never chose, cached out of reach. Items, categories and menu items
+with their own SocialMagick settings are an explicit choice and do apply; picking a template on one opts that
+item in to an image. The Templates page and a post-installation message tell the administrator.
+
 ### Content-type plugins
 
 Conventions for writing content-type plugins — the two-plugin category pattern, form field prefixes, and the properties to override — are in `plugins/socialmagick/AGENTS.md`.

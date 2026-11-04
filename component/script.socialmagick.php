@@ -158,6 +158,39 @@ class Pkg_SocialmagickInstallerScript extends InstallerScript
 	}
 
 	/**
+	 * Called when the package is being uninstalled.
+	 *
+	 * Removes the post-installation messages UpgradeModel registered: Joomla leaves an uninstalled
+	 * extension's rows in #__postinstall_messages behind.
+	 *
+	 * @param   PackageAdapter  $parent  The object responsible for running this script
+	 *
+	 * @return  bool
+	 * @since   3.1.0
+	 */
+	public function uninstall(PackageAdapter $parent): bool
+	{
+		$this->setDboFromAdapter($parent);
+
+		try
+		{
+			/** @var DatabaseDriver $db */
+			$db    = $this->dbo ?? Factory::getContainer()->get(DatabaseInterface::class);
+			$query = $db->createQuery()
+				->delete($db->quoteName('#__postinstall_messages'))
+				->where($db->quoteName('language_extension') . ' = ' . $db->quote('com_socialmagick'));
+
+			$db->setQuery($query)->execute();
+		}
+		catch (Throwable)
+		{
+			// Never block the uninstallation over a leftover message.
+		}
+
+		return true;
+	}
+
+	/**
 	 * Get the UpgradeModel of the installed component
 	 *
 	 * @return  UpgradeModel|null  The upgrade Model. NULL if it cannot be loaded.

@@ -9,6 +9,7 @@ namespace Akeeba\Component\SocialMagick\Administrator\View\Templates;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\SiteDefaults;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ViewBehavioursTrait;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ViewListLimitFixTrait;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ViewLoadAnyTemplateTrait;
@@ -18,6 +19,7 @@ use Akeeba\Component\SocialMagick\Administrator\Mixin\ViewTaskBasedEventsTrait;
 use Akeeba\Component\SocialMagick\Administrator\Mixin\ViewToolbarTrait;
 use Akeeba\Component\SocialMagick\Administrator\Model\TemplatesModel;
 use Exception;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\GenericDataException;
@@ -90,6 +92,22 @@ class HtmlView extends BaseHtmlView
 	 */
 	private bool $isEmptyState = false;
 
+	/**
+	 * Have com_socialmagick's Options ever been saved? Until then, the front-end stays dormant.
+	 *
+	 * @var   boolean
+	 * @since 3.1.0
+	 */
+	public bool $isConfigured = true;
+
+	/**
+	 * Can the current user open com_socialmagick's Options?
+	 *
+	 * @var   boolean
+	 * @since 3.1.0
+	 */
+	public bool $canConfigure = false;
+
 	/** @inheritDoc */
 	public function display($tpl = null)
 	{
@@ -120,6 +138,12 @@ class HtmlView extends BaseHtmlView
 		}
 
 		$this->populateSystemPluginExists();
+
+		// Same check as ToolbarHelper::preferences(), which decides whether the Options button shows.
+		$user               = $this->getCurrentUser();
+		$this->isConfigured = SiteDefaults::isConfigured(ComponentHelper::getParams('com_socialmagick'));
+		$this->canConfigure = (bool) ($user?->authorise('core.admin', 'com_socialmagick')
+			|| $user?->authorise('core.options', 'com_socialmagick'));
 
 		$this->addToolbar();
 

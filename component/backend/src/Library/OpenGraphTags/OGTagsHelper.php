@@ -140,6 +140,40 @@ final class OGTagsHelper
 	}
 
 	/**
+	 * Does the document carry any `og:` property meta tag?
+	 *
+	 * @return  bool
+	 * @since   3.1.0
+	 */
+	public function documentHasOpenGraphTags(): bool
+	{
+		try
+		{
+			$document = $this->application->getDocument();
+		}
+		catch (Throwable)
+		{
+			return false;
+		}
+
+		if (!$document instanceof HtmlDocument)
+		{
+			return false;
+		}
+
+		foreach ($document->_metaTags['property'] ?? [] as $property => $content)
+		{
+			// Empty values are stored, but never rendered.
+			if (str_starts_with((string) $property, 'og:') && trim((string) $content) !== '')
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Apply the `og:title` meta tag.
 	 *
 	 * @param   array  $params  The applicable OpenGraph parameters.

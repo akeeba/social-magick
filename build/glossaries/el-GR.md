@@ -66,3 +66,5 @@ List: SocialMagick, SocialMagic, OpenGraph, Joomla, GD, ImageMagick, WebP, JPEG,
 | Text Align | Στοίχιση κειμένου |
 | Nudge | Μικρο-μετακίνηση |
 | Padding | Εσωτερικό περιθώριο |
+| Cache | Κρυφή μνήμη |
+| Example template | Πρότυπο παράδειγμα |

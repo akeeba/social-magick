@@ -61,6 +61,58 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		$this->assertNoSocialMagickPhpErrors();
 	}
 
+	public function testAnUnconfiguredSiteIsFlaggedToTheAdministrator(): void
+	{
+		$componentId = (int) $this->db()->value("SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_socialmagick'");
+		$messages    = (int) $this->db()->value("SELECT COUNT(*) FROM #__postinstall_messages WHERE language_extension = 'com_socialmagick' AND extension_id = ?", [$componentId]);
+
+		$this->assertSame(1, $messages, 'The post-installation message was not registered on install.');
+
+		$this->replaceComponentParams([]);
+
+		$super = $this->superUser();
+		$list  = $super->get(self::LIST_URL);
+
+		$this->assertSame(200, $list->code, $list->summary());
+		$this->assertStringContainsString('id="socialMagickNotConfigured"', $list->body);
+		$this->assertStringContainsString('option=com_config&amp;view=component&amp;component=com_socialmagick', $list->body);
+
+		// The viewer may see the notice, but not the Options button it cannot use.
+		$viewer = $this->backendAs('smviewer')->get(self::LIST_URL);
+
+		$this->assertStringContainsString('id="socialMagickNotConfigured"', $viewer->body);
+		$this->assertStringNotContainsString('option=com_config&amp;view=component&amp;component=com_socialmagick', $viewer->body);
+
+		$postInstall = $super->get('administrator/index.php', ['option' => 'com_postinstall', 'eid' => $componentId]);
+
+		$this->assertSame(200, $postInstall->code, $postInstall->summary());
+		$this->assertStringContainsString('SocialMagick is not active yet', $postInstall->body);
+
+		// Its button opens the Options.
+		$action = $this->xpath($postInstall)->query("//a[contains(@href, 'task=message.action')]");
+
+		$this->assertSame(1, $action->length, 'The post-installation message has no action button.');
+
+		/** @var \DOMElement $link */
+		$link     = $action->item(0);
+		$followed = $super->get($link->getAttribute('href'));
+
+		$this->assertTrue($followed->isRedirect(), $followed->summary());
+		$this->assertStringContainsString(
+			'option=com_config&view=component&component=com_socialmagick',
+			(string) $followed->getLocation()
+		);
+
+		// Saving the Options ends both.
+		static::$fixtures->resetComponentParams();
+
+		$this->assertStringNotContainsString('id="socialMagickNotConfigured"', $super->get(self::LIST_URL)->body);
+		$this->assertStringNotContainsString(
+			'SocialMagick is not active yet',
+			$super->get('administrator/index.php', ['option' => 'com_postinstall', 'eid' => $componentId])->body
+		);
+	}
+
 	public function testTheViewerMayOpenTheListButAManagerMayNot(): void
 	{
 		$viewer = $this->backendAs('smviewer')->get(self::LIST_URL);

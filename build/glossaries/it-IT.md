@@ -66,3 +66,5 @@ List: SocialMagick, SocialMagic, OpenGraph, Joomla, GD, ImageMagick, WebP, JPEG,
 | Text Align | Allineamento testo |
 | Nudge | Spostamento fine |
 | Padding | Spaziatura interna |
+| Cache | Cache |
+| Example template | Modello di esempio |

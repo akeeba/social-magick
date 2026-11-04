@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\SocialMagick\Extension;
 defined('_JEXEC') || die();
 
 use Akeeba\Component\SocialMagick\Administrator\Library\OpenGraphTags\OGTagsHelper;
+use Akeeba\Component\SocialMagick\Administrator\Library\ParametersRetriever\SiteDefaults;
 use Akeeba\Plugin\System\SocialMagick\Extension\Traits\ImageGeneratorHelperTrait;
 use Akeeba\Plugin\System\SocialMagick\Extension\Traits\ParametersRetrieverTrait;
 use Joomla\CMS\Application\SiteApplication;
@@ -162,7 +163,15 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface, DatabaseAwa
 		$ogTagsHelper = new OGTagsHelper($this->getApplication());
 		$cParams      = ComponentHelper::getParams('com_socialmagick');
 
-		if ($cParams->get('add_og_declaration', 1))
+		/**
+		 * An unconfigured site gets the og: prefix only on pages which carry og: tags anyway (from an
+		 * item override, or another extension). Nothing else about the page changes until the Options
+		 * are saved; see SiteDefaults.
+		 */
+		$addDeclaration = $cParams->get('add_og_declaration', 1)
+			&& (SiteDefaults::isConfigured($cParams) || $ogTagsHelper->documentHasOpenGraphTags());
+
+		if ($addDeclaration)
 		{
 			$ogTagsHelper->addOgPrefixToHtmlDocument();
 		}

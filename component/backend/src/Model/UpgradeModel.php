@@ -178,6 +178,7 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 					'publishExtensionsOnInstall',
 					'removeObsoleteFiles',
 					'adoptMyExtensions',
+					'addPostInstallationMessages',
 				]);
 
 				$this->runCustomHandlerEvent('onInstall', $type, $parent);
@@ -192,6 +193,7 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 					'uninstallExtensions',
 					'uninstallProExtensions',
 					'adoptMyExtensions',
+					'addPostInstallationMessages',
 				]);
 
 				$this->runCustomHandlerEvent('onUpdate', $type, $parent);
@@ -468,6 +470,72 @@ class UpgradeModel extends BaseModel implements DatabaseAwareInterface
 		catch (RuntimeException $e)
 		{
 			return;
+		}
+	}
+
+	/**
+	 * Registers the component's post-installation messages.
+	 *
+	 * Runs on install and on update. The message is an "action" one (see postinstall/configure.php for
+	 * why not "link"), shown only while the Options have never been saved. Removed again by the package
+	 * script's uninstall().
+	 *
+	 * The row is written directly: registering it through com_postinstall's MessagesModel (booted with
+	 * bootComponent() / createModel()) registered nothing when the package was installed with the CLI
+	 * installer (`joomla.php extension:install`). Like MessagesModel::addPostInstallationMessage(), it
+	 * replaces any row with the same extension, type and title key, so running it on every update
+	 * leaves exactly one.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 * @noinspection PhpUnused
+	 */
+	protected function addPostInstallationMessages(): void
+	{
+		$componentId = $this->getExtensionId('com_socialmagick');
+
+		if (empty($componentId))
+		{
+			return;
+		}
+
+		$file    = 'admin://components/com_socialmagick/postinstall/configure.php';
+		$message = (object) [
+			'extension_id'       => $componentId,
+			'type'               => 'action',
+			'title_key'          => 'COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_TITLE',
+			'description_key'    => 'COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_DESCRIPTION',
+			'action_key'         => 'COM_SOCIALMAGICK_POSTINSTALL_CONFIGURE_ACTION',
+			'language_extension' => 'com_socialmagick',
+			'language_client_id' => 1,
+			'action_file'        => $file,
+			'action'             => 'com_socialmagick_postinstall_configure_action',
+			'condition_file'     => $file,
+			'condition_method'   => 'com_socialmagick_postinstall_configure_condition',
+			'version_introduced' => '3.1.0',
+			'enabled'            => 1,
+		];
+
+		$db    = $this->getDatabase();
+		$query = DbQuery::create($db)
+			->delete($db->quoteName('#__postinstall_messages'))
+			->where($db->quoteName('extension_id') . ' = :extensionId')
+			->where($db->quoteName('type') . ' = :type')
+			->where($db->quoteName('title_key') . ' = :titleKey')
+			->bind(':extensionId', $message->extension_id, ParameterType::INTEGER)
+			->bind(':type', $message->type)
+			->bind(':titleKey', $message->title_key);
+
+		$db->setQuery($query)->execute();
+		$db->insertObject('#__postinstall_messages', $message);
+
+		try
+		{
+			Factory::getCache()->clean('com_postinstall');
+		}
+		catch (Throwable)
+		{
+			// The message only shows up later than it could; nothing to worry about.
 		}
 	}
 

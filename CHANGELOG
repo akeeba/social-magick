@@ -3,6 +3,7 @@ SocialMagick 3.1.0
 --------------------------------------------------------------------------------
 ! PHP and Joomla minimum and maximum version compatibility is now enforced
 ! Declared and enforced supported version ceiling: PHP up to 8.6, Joomla! up to 6.2 (minimums unchanged at PHP 8.1 and Joomla! 5.4)
++ Notice and post-installation message while SocialMagick stays inactive because its Options were never saved
 - Removed legacy error handler
 ~ Declare the core.options permission so it can be granted per user group
 ~ Cache cleaning now targets the single cache folder that every Joomla 4+ application shares
@@ -10,6 +11,7 @@ SocialMagick 3.1.0
 ~ Errors thrown by custom upgrade handlers are now reported when Joomla's Debug Site setting is on
 ~ Query construction now goes through Helper\DbQuery::create() instead of a repeated inline compatibility check
 ~ Errors while adding OpenGraph tags to a page are now logged to logs/socialmagick.log.php instead of being hidden
+~ Until the Options are saved, only items with their own SocialMagick settings get OpenGraph data and the og: prefix
 # When cleaning one cache failed, the remaining caches were not cleaned either
 # [MEDIUM] The layout URL parameter could make a page include a PHP file from outside the templates folder
 # [MEDIUM] Front-end 500 and failed back-end saves when open_basedir is set and the generated folder is missing

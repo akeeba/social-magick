@@ -113,6 +113,34 @@ class SiteDefaultsTest extends TestCase
 	}
 
 	#[Test]
+	public function optionsSavedBeforeAKeyExistedGetItsDocumentedDefault(): void
+	{
+		// og_force arrived in 3.0.2. Options saved before then lack it, and the item-level fallback
+		// '-1' used to be cast to TRUE, forcing every tag over the template's.
+		$base = SiteDefaults::base(self::hardDefaults(), ['generate_images' => '1', 'og_title' => '1']);
+
+		$this->assertSame('0', $base['og_force']);
+		$this->assertSame('1', $base['og_url']);
+		$this->assertSame('2', $base['twitter_card']);
+	}
+
+	#[Test]
+	public function theConfiguredFallbacksMatchConfigXml(): void
+	{
+		$xml = simplexml_load_file(__DIR__ . '/../../../component/backend/config.xml');
+
+		$this->assertNotFalse($xml);
+
+		foreach (SiteDefaults::CONFIGURED as $key => $value)
+		{
+			$fields = $xml->xpath(sprintf('//field[@name="%s"]', $key));
+
+			$this->assertCount(1, $fields, sprintf('config.xml has no single "%s" field.', $key));
+			$this->assertSame((string) $fields[0]['default'], $value, sprintf('The fallback for "%s" differs from config.xml.', $key));
+		}
+	}
+
+	#[Test]
 	public function theMarkerIsAnOptionsField(): void
 	{
 		$xml = simplexml_load_file(__DIR__ . '/../../../component/backend/config.xml');

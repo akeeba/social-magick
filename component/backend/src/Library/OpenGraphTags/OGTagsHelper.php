@@ -140,6 +140,21 @@ final class OGTagsHelper
 	}
 
 	/**
+	 * Should SocialMagick's tags replace the ones already on the page?
+	 *
+	 * Only an explicit "Yes" counts: a `(bool)` cast would turn the "inherit" value `-1` into true.
+	 *
+	 * @param   array  $params  The applicable OpenGraph parameters.
+	 *
+	 * @return  bool
+	 * @since   3.1.0
+	 */
+	private function isForced(array $params): bool
+	{
+		return ($params['og_force'] ?? 0) == 1;
+	}
+
+	/**
 	 * Does the document carry any `og:` property meta tag?
 	 *
 	 * @return  bool
@@ -190,11 +205,11 @@ final class OGTagsHelper
 				break;
 
 			case 1:
-				$this->conditionallyApplyMeta('og:title', $this->application->getDocument()->getTitle(), force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('og:title', $this->application->getDocument()->getTitle(), force: $this->isForced($params));
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('og:title', $params['og_title_custom'] ?? $this->application->getDocument()->getTitle(), force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('og:title', $params['og_title_custom'] ?? $this->application->getDocument()->getTitle(), force: $this->isForced($params));
 				break;
 		}
 	}
@@ -216,11 +231,11 @@ final class OGTagsHelper
 				break;
 
 			case 1:
-				$this->conditionallyApplyMeta('og:description', $this->application->getDocument()->getDescription(), force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('og:description', $this->application->getDocument()->getDescription(), force: $this->isForced($params));
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('og:description', $params['og_description_custom'] ?? $this->application->getDocument()->getDescription(), force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('og:description', $params['og_description_custom'] ?? $this->application->getDocument()->getDescription(), force: $this->isForced($params));
 				break;
 		}
 	}
@@ -248,7 +263,7 @@ final class OGTagsHelper
 			return;
 		}
 
-		$this->conditionallyApplyMeta('og:url', $url, force: (bool) $params['og_force']);
+		$this->conditionallyApplyMeta('og:url', $url, force: $this->isForced($params));
 	}
 
 	/**
@@ -371,7 +386,7 @@ final class OGTagsHelper
 		// Apply OpenGraph Site Name
 		if (($params['og_site_name'] ?? 1) == 1)
 		{
-			$this->conditionallyApplyMeta('og:site_name', $this->application->get('sitename', ''), force: (bool) $params['og_force']);
+			$this->conditionallyApplyMeta('og:site_name', $this->application->get('sitename', ''), force: $this->isForced($params));
 		}
 	}
 
@@ -390,7 +405,7 @@ final class OGTagsHelper
 
 		if (!empty($fbAppId))
 		{
-			$this->conditionallyApplyMeta('fb:app_id', $fbAppId, force: (bool) $params['og_force']);
+			$this->conditionallyApplyMeta('fb:app_id', $fbAppId, force: $this->isForced($params));
 		}
 	}
 
@@ -416,24 +431,24 @@ final class OGTagsHelper
 				return;
 
 			case 1:
-				$this->conditionallyApplyMeta('twitter:card', 'summary', 'name', force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('twitter:card', 'summary', 'name', force: $this->isForced($params));
 				break;
 
 			case 2:
-				$this->conditionallyApplyMeta('twitter:card', 'summary_large_image', 'name', force: (bool) $params['og_force']);
+				$this->conditionallyApplyMeta('twitter:card', 'summary_large_image', 'name', force: $this->isForced($params));
 				break;
 		}
 
 		if (!empty($twitterSite))
 		{
 			$twitterSite = (substr($twitterSite, 0, 1) == '@') ? $twitterSite : ('@' . $twitterSite);
-			$this->conditionallyApplyMeta('twitter:site', $twitterSite, 'name', force: (bool) $params['og_force']);
+			$this->conditionallyApplyMeta('twitter:site', $twitterSite, 'name', force: $this->isForced($params));
 		}
 
 		if (!empty($twitterCreator))
 		{
 			$twitterCreator = (substr($twitterCreator, 0, 1) == '@') ? $twitterCreator : ('@' . $twitterCreator);
-			$this->conditionallyApplyMeta('twitter:creator', $twitterCreator, 'name', force: (bool) $params['og_force']);
+			$this->conditionallyApplyMeta('twitter:creator', $twitterCreator, 'name', force: $this->isForced($params));
 		}
 
 		// Transcribe OpenGraph properties to Twitter meta
@@ -456,7 +471,7 @@ final class OGTagsHelper
 				continue;
 			}
 
-			$this->conditionallyApplyMeta('twitter:' . $key, $value, 'name', force: (bool) $params['og_force']);
+			$this->conditionallyApplyMeta('twitter:' . $key, $value, 'name', force: $this->isForced($params));
 		}
 	}
 }

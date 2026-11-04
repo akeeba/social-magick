@@ -36,6 +36,30 @@ final class SiteDefaults
 	public const CONFIGURED_MARKER = 'generate_images';
 
 	/**
+	 * Site-wide values on a configured site, for keys its saved Options lack.
+	 *
+	 * A key is missing when the Options were saved before it was introduced (e.g. `og_force`, added in
+	 * 3.0.2). These mirror config.xml's defaults — what the Options page shows for them — and a unit
+	 * test keeps them in sync.
+	 *
+	 * @since 3.1.0
+	 */
+	public const CONFIGURED = [
+		'generate_images'       => '1',
+		'og_force'              => '0',
+		'og_title'              => '1',
+		'og_title_custom'       => '',
+		'og_description'        => '1',
+		'og_description_custom' => '',
+		'og_url'                => '1',
+		'og_site_name'          => '1',
+		'twitter_card'          => '2',
+		'twitter_site'          => '',
+		'twitter_creator'       => '',
+		'fb_app_id'             => '',
+	];
+
+	/**
 	 * Site-wide values on an unconfigured site: every feature explicitly off.
 	 *
 	 * Each value must read as "off" where it is used: `twitter_card` must be 0, because anything else
@@ -90,7 +114,7 @@ final class SiteDefaults
 			return array_merge($hardDefaults, self::DORMANT);
 		}
 
-		return array_merge($hardDefaults, $componentParams);
+		return array_merge($hardDefaults, self::CONFIGURED, $componentParams);
 	}
 
 	/**

@@ -97,13 +97,60 @@ class FrontendOpenGraphTest extends AbstractE2ETestCase
 
 		// og:url is one of the four properties the OpenGraph protocol requires, and og_url defaults to
 		// "Yes" in the component Options.
-		$this->assertOrKnownIssue(
-			!empty($url),
-			8,
-			'og:url is never emitted: OGTagsHelper::applyOpenGraphURL() uses HtmlDocument::getBase(), which is empty on Joomla 4+.'
+		$this->assertNotEmpty($url, 'og:url is missing. ' . $this->ogSummary($page));
+		$this->assertStringStartsWith(static::$config->getSiteUrl() . '/', $url);
+
+		// It identifies the page: the article's id is in it (non-SEF or SEF, the id survives either way).
+		$this->assertStringContainsString((string) $this->fixture('articles', 'public'), $url);
+
+		$home = $this->meta($this->frontendPage($this->newBrowser()), 'og:url');
+
+		$this->assertNotEmpty($home, 'The home page has no og:url.');
+		$this->assertNotSame($home, $url, 'Two different pages share one og:url.');
+	}
+
+	public function testOgUrlDropsClickTrackingParameters(): void
+	{
+		$query = $this->articleQuery('public') + ['utm_source' => 'e2e', 'fbclid' => 'e2eclick'];
+		$page  = $this->frontendPage($this->newBrowser(), $query);
+		$url   = (string) $this->meta($page, 'og:url');
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertStringStartsWith(static::$config->getSiteUrl() . '/', $url, $this->ogSummary($page));
+		$this->assertStringNotContainsString('utm_source', $url);
+		$this->assertStringNotContainsString('fbclid', $url);
+		// An unescaped & would have been double-escaped by the meta renderer and left "&amp;" in the value.
+		$this->assertStringNotContainsString('&amp;', $url);
+	}
+
+	public function testOgUrlFollowsTheCanonicalLink(): void
+	{
+		// Joomla's SEF plugin adds a canonical link only when its "Site Domain" is set, and stores it
+		// HTML-escaped. It is a core plugin, so the harness does not restore it: this test does.
+		$where    = "type = 'plugin' AND folder = 'system' AND element = 'sef'";
+		$original = $this->db()->value("SELECT params FROM #__extensions WHERE $where");
+		$params   = json_decode($original ?: '{}', true) ?: [];
+
+		$this->db()->query(
+			"UPDATE #__extensions SET params = ? WHERE $where",
+			[json_encode(array_merge($params, ['domain' => 'https://canonical.example.org']))]
 		);
 
-		$this->assertStringStartsWith(static::$config->getSiteUrl() . '/', $url);
+		try
+		{
+			$query = $this->articleQuery('public') + ['utm_source' => 'e2e'];
+			$page  = $this->frontendPage($this->newBrowser(), $query);
+			$url   = (string) $this->meta($page, 'og:url');
+		}
+		finally
+		{
+			$this->db()->query("UPDATE #__extensions SET params = ? WHERE $where", [$original]);
+		}
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertStringStartsWith('https://canonical.example.org/', $url, $this->ogSummary($page));
+		$this->assertStringContainsString('option=com_content&view=article', $url, 'The canonical link was not HTML-decoded.');
+		$this->assertStringNotContainsString('utm_source', $url);
 	}
 
 	public function testAnItemOverrideChangesTheTemplateAndTheTitle(): void

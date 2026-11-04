@@ -12,10 +12,24 @@ defined('_JEXEC') || die;
 use Joomla\Application\ApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Uri\Uri;
 use Throwable;
 
 final class OGTagsHelper
 {
+	/**
+	 * Query parameters added by ad networks, social networks and mailing tools to track a click.
+	 *
+	 * They are removed from `og:url`, together with every `utm_*` parameter, so that shares of the same
+	 * page are counted together.
+	 *
+	 * @since 3.1.0
+	 */
+	private const TRACKING_PARAMETERS = [
+		'fbclid', 'gclid', 'gclsrc', 'gbraid', 'wbraid', 'dclid', 'msclkid', 'yclid', 'twclid', 'ttclid',
+		'li_fat_id', 'igshid', 'mc_cid', 'mc_eid', '_ga', '_gl',
+	];
+
 	public function __construct(private readonly ApplicationInterface $application)
 	{
 	}
@@ -188,10 +202,126 @@ final class OGTagsHelper
 	private function applyOpenGraphURL(array $params): void
 	{
 		// Apply OpenGraph URL
-		if (($params['og_url'] ?? 1) == 1)
+		if (($params['og_url'] ?? 1) != 1)
 		{
-			$this->conditionallyApplyMeta('og:url', $this->application->getDocument()->getBase(), force: (bool) $params['og_force']);
+			return;
 		}
+
+		$url = $this->getPageUrl();
+
+		if (empty($url))
+		{
+			return;
+		}
+
+		$this->conditionallyApplyMeta('og:url', $url, force: (bool) $params['og_force']);
+	}
+
+	/**
+	 * The absolute URL of the current page, for `og:url`.
+	 *
+	 * The page's `rel="canonical"` link wins when a component, an SEO extension or Joomla's SEF plugin
+	 * has set one; otherwise it is the requested path and query. The scheme, host and port come from
+	 * the site root, so that a `live_site` behind a proxy is honoured.
+	 *
+	 * Note: this used to be `HtmlDocument::getBase()`, which is the `<base href>` — empty on Joomla 4+
+	 * unless a template sets one, so `og:url` was never emitted.
+	 *
+	 * @return  string|null  NULL when it cannot be determined.
+	 * @since   3.1.0
+	 */
+	private function getPageUrl(): ?string
+	{
+		try
+		{
+			$document = $this->application->getDocument();
+			$prefix   = Uri::getInstance(Uri::root())->toString(['scheme', 'host', 'port']);
+			$url      = null;
+
+			if ($document instanceof HtmlDocument)
+			{
+				foreach ($document->_links as $href => $link)
+				{
+					if (($link['relation'] ?? '') === 'canonical' && ($link['relType'] ?? 'rel') === 'rel')
+					{
+						// Head link URLs may be stored HTML-escaped (Joomla's SEF plugin does that).
+						$url = html_entity_decode((string) $href, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+						break;
+					}
+				}
+			}
+
+			$url ??= Uri::getInstance()->toString(['path', 'query']);
+
+			return self::normaliseUrl($url, $prefix);
+		}
+		catch (Throwable)
+		{
+			return null;
+		}
+	}
+
+	/**
+	 * Make a page URL absolute and strip the tracking parameters from it.
+	 *
+	 * The query string is filtered segment by segment, never decoded and rebuilt, so that everything
+	 * else in it (order, encoding, array notation) is kept exactly as it was. The fragment is dropped.
+	 *
+	 * @param   string  $url     An absolute, protocol-relative or root-relative URL.
+	 * @param   string  $prefix  The scheme, host and port to use for a root-relative URL.
+	 *
+	 * @return  string|null  NULL if the URL is empty or not an HTTP(S) URL.
+	 * @since   3.1.0
+	 */
+	public static function normaliseUrl(string $url, string $prefix): ?string
+	{
+		$url = trim($url);
+
+		if ($url === '')
+		{
+			return null;
+		}
+
+		if (str_starts_with($url, '//'))
+		{
+			$url = (parse_url($prefix, PHP_URL_SCHEME) ?: 'https') . ':' . $url;
+		}
+		elseif (!preg_match('#^[a-z][a-z0-9+.\-]*:#i', $url))
+		{
+			$url = rtrim($prefix, '/') . '/' . ltrim($url, '/');
+		}
+
+		if (!preg_match('#^https?://[^/?\#]+#i', $url))
+		{
+			return null;
+		}
+
+		// Drop the fragment.
+		$url = explode('#', $url, 2)[0];
+
+		if (!str_contains($url, '?'))
+		{
+			return $url;
+		}
+
+		[$base, $query] = explode('?', $url, 2);
+
+		$segments = array_filter(
+			explode('&', $query),
+			static function (string $segment): bool {
+				if ($segment === '')
+				{
+					return false;
+				}
+
+				$key = strtolower(urldecode(explode('=', $segment, 2)[0]));
+
+				return !str_starts_with($key, 'utm_') && !in_array($key, self::TRACKING_PARAMETERS, true);
+			}
+		);
+
+		return $segments === [] ? $base : ($base . '?' . implode('&', $segments));
 	}
 
 	/**

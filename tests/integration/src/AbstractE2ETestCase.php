@@ -137,6 +137,11 @@ abstract class AbstractE2ETestCase extends TestCase
 			static::$fixtures->resetPlugins();
 		}
 
+		if ($this->dirty['ogFixture'] ?? false)
+		{
+			static::$fixtures->setOgFixtureEnabled(false);
+		}
+
 		$this->dirty = [];
 
 		parent::tearDown();
@@ -206,6 +211,24 @@ abstract class AbstractE2ETestCase extends TestCase
 		$this->dirty['plugins'] = true;
 
 		static::$fixtures->setPluginEnabled($plugin, $enabled);
+	}
+
+	/**
+	 * Have "another extension" set OpenGraph tags on every front-end page for the rest of this test.
+	 *
+	 * Enables the fixture plugin plg_system_e2eogfixture, which sets the tags before SocialMagick runs.
+	 *
+	 * @param   array  $tags  property => content.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 * @see     SiteProvisioner::setOgFixtureEnabled()
+	 */
+	protected function enableOgFixture(array $tags = SiteProvisioner::OG_FIXTURE_TAGS): void
+	{
+		$this->dirty['ogFixture'] = true;
+
+		static::$fixtures->setOgFixtureEnabled(true, $tags);
 	}
 
 	// -----------------------------------------------------------------------

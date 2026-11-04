@@ -130,7 +130,6 @@ class ParamsFromRegistryTraitTest extends TestCase
 			'image_source'          => '',
 			'image_field'           => '',
 			'og_force'              => '-1',
-			'override_og'           => '0',
 			'og_title'              => '-1',
 			'og_title_custom'       => '',
 			'og_description'        => '-1',

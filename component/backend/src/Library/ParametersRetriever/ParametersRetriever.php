@@ -213,7 +213,6 @@ final class ParametersRetriever implements DatabaseAwareInterface
 
 		// Get the applicable options
 		$template   = $params['template'];
-		$overrideOG = $params['override_og'] == 1;
 		$templateId = $socialMagickTemplate ?? $template;
 
 		// Get the text to render.
@@ -230,7 +229,9 @@ final class ParametersRetriever implements DatabaseAwareInterface
 			'text'       => $text,
 			'templateId' => $templateId,
 			'extraImage' => $extraImage,
-			'force'      => $overrideOG == 1,
+			// "Overwrite OpenGraph properties" covers the image too, with the same test as OGTagsHelper::isForced(),
+			// so the image and the other tags never disagree. Only an explicit "Yes" counts.
+			'force'      => ($params['og_force'] ?? 0) == 1,
 		];
 	}
 

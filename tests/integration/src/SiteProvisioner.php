@@ -45,6 +45,24 @@ class SiteProvisioner
 	private const MANIFEST = 'e2e-manifest.json';
 
 	/**
+	 * The OpenGraph fixture plugin's source folder under assets/. Provisioning copies it to the site's tmp/
+	 * folder, and e2e-provision.php installs it from there.
+	 *
+	 * @since 3.1.0
+	 */
+	private const OG_FIXTURE_SOURCE = 'plg_system_e2eogfixture';
+
+	/**
+	 * The OpenGraph tags the fixture plugin sets by default: what a template or an SEO extension would set.
+	 *
+	 * @since 3.1.0
+	 */
+	public const OG_FIXTURE_TAGS = [
+		'og:image' => 'https://seo-extension.example.com/images/chosen-by-the-seo-extension.png',
+		'og:title' => 'Title chosen by the SEO extension',
+	];
+
+	/**
 	 * The SocialMagick plugins the package installs, as folder/element.
 	 *
 	 * @since 3.1.0
@@ -139,7 +157,13 @@ class SiteProvisioner
 			throw new RuntimeException(sprintf('Could not copy %s to %s.', $source, $target));
 		}
 
+		$fixturePlugin = $this->siteRoot() . '/tmp/' . self::OG_FIXTURE_SOURCE;
+
+		$this->copyTree(\dirname(__DIR__) . '/assets/' . self::OG_FIXTURE_SOURCE, $fixturePlugin);
+
 		[$exitCode, $output] = $this->cli->run(['php', self::SCRIPT, $this->config->getUserPassword()]);
+
+		$this->removeTree($fixturePlugin);
 
 		if ($exitCode !== 0)
 		{
@@ -302,6 +326,27 @@ class SiteProvisioner
 	}
 
 	/**
+	 * Enable or disable the OpenGraph fixture plugin (plg_system_e2eogfixture).
+	 *
+	 * It stands in for a template or an SEO extension: while enabled, it sets the given OpenGraph tags on every
+	 * front-end HTML page before SocialMagick's system plugin runs. It is not one of self::PLUGINS, so
+	 * resetPlugins() leaves it alone; provisioning installs it disabled.
+	 *
+	 * @param   bool   $enabled  The new state.
+	 * @param   array  $tags     property => content. Defaults to self::OG_FIXTURE_TAGS.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 */
+	public function setOgFixtureEnabled(bool $enabled, array $tags = self::OG_FIXTURE_TAGS): void
+	{
+		$this->db()->query(
+			"UPDATE #__extensions SET enabled = ?, params = ? WHERE type = 'plugin' AND folder = 'system' AND element = 'e2eogfixture'",
+			[$enabled ? 1 : 0, json_encode(['tags' => $enabled ? $tags : new \stdClass()])]
+		);
+	}
+
+	/**
 	 * The site database.
 	 *
 	 * @return  Database
@@ -362,6 +407,75 @@ class SiteProvisioner
 			sprintf('UPDATE #__extensions SET params = ? WHERE %s', $where),
 			[json_encode($params === [] ? new \stdClass() : $params)]
 		);
+	}
+
+	/**
+	 * Copy a directory tree, replacing whatever was at the target.
+	 *
+	 * @param   string  $source  The source directory.
+	 * @param   string  $target  The target directory.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 */
+	private function copyTree(string $source, string $target): void
+	{
+		$this->removeTree($target);
+
+		if (!mkdir($target, 0755, true))
+		{
+			throw new RuntimeException(sprintf('Could not create %s.', $target));
+		}
+
+		$iterator = new \RecursiveIteratorIterator(
+			new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS),
+			\RecursiveIteratorIterator::SELF_FIRST
+		);
+
+		foreach ($iterator as $item)
+		{
+			$destination = $target . '/' . $iterator->getSubPathname();
+
+			if ($item->isDir())
+			{
+				is_dir($destination) || mkdir($destination, 0755, true);
+
+				continue;
+			}
+
+			if (!copy($item->getPathname(), $destination))
+			{
+				throw new RuntimeException(sprintf('Could not copy %s to %s.', $item->getPathname(), $destination));
+			}
+		}
+	}
+
+	/**
+	 * Delete a directory tree, if it exists.
+	 *
+	 * @param   string  $path  The directory.
+	 *
+	 * @return  void
+	 * @since   3.1.0
+	 */
+	private function removeTree(string $path): void
+	{
+		if (!is_dir($path))
+		{
+			return;
+		}
+
+		$iterator = new \RecursiveIteratorIterator(
+			new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
+			\RecursiveIteratorIterator::CHILD_FIRST
+		);
+
+		foreach ($iterator as $item)
+		{
+			$item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+		}
+
+		rmdir($path);
 	}
 
 	/**

@@ -106,6 +106,11 @@ by name through `SiteProvisioner`.
   unpublished contact, unpublished categories), each carrying a unique `SECRET-…` marker.
 - **Options:** the component Options exactly as saving the Options page with its defaults stores
   them, and every SocialMagick plugin enabled with its defaults.
+- **"Another extension":** `assets/plg_system_e2eogfixture` is a tiny system plugin standing in for a
+  template or an SEO extension. While enabled it sets OpenGraph tags (its `tags` parameter) on every
+  front-end HTML page in `onBeforeRender`, at a priority above SocialMagick's. Provisioning installs it
+  **disabled**; a test turns it on with `enableOgFixture()` and `tearDown()` turns it off again. It is
+  not part of the SocialMagick package, so `UninstallTest` leaves it alone.
 
 `assets/e2e-probe.php` is copied into the web root and answers "who is this session, and what may
 they do?" as JSON, so tests never parse a template's markup to find that out.

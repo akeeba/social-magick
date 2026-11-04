@@ -17,6 +17,7 @@ SocialMagick 3.1.0
 # [MEDIUM] Front-end 500 and failed back-end saves when open_basedir is set and the generated folder is missing
 # [MEDIUM] A crafted article id in the URL could make Featured and Archive pages fail with HTTP 500
 # [MEDIUM] Every new article got the same automatically generated image, showing the latest article's title
+# [MEDIUM] An og:image set by the template or an SEO extension was replaced even with Overwrite OpenGraph properties off
 # [LOW] The scheduled task to remove old images failed if no image had ever been generated
 # [LOW] Hidden articles' and categories' titles could appear in OpenGraph tags and rendered images
 # [LOW] Pages never carried the og:url OpenGraph tag

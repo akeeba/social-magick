@@ -193,8 +193,9 @@ final class ImageGenerator implements DatabaseAwareInterface
 			return;
 		}
 
-		// Only run if there's not already an OpenGraph image set or if we're told to forcibly apply one
-		$ogImage = $document->getMetaData('og:image');
+		// Only run if there's not already an OpenGraph image set or if we're told to forcibly apply one. OpenGraph tags
+		// are `property` meta tags; getMetaData() looks at `name` ones unless told otherwise.
+		$ogImage = $document->getMetaData('og:image', 'property');
 
 		if (!empty($ogImage) && !$force)
 		{

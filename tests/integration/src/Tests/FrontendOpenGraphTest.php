@@ -10,6 +10,7 @@ namespace Akeeba\SocialMagick\IntegrationTest\Tests;
 defined('_JEXEC') or die;
 
 use Akeeba\SocialMagick\IntegrationTest\AbstractE2ETestCase;
+use Akeeba\SocialMagick\IntegrationTest\SiteProvisioner;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -272,6 +273,52 @@ class FrontendOpenGraphTest extends AbstractE2ETestCase
 		$this->assertSame('E2E Site-wide Title', $this->meta($page, 'og:title'));
 		$this->assertSame('E2E Site-wide Description', $this->meta($page, 'og:description'));
 		$this->assertSame('1234567890', $this->meta($page, 'fb:app_id'));
+	}
+
+	public function testAnOgImageSetByAnotherExtensionIsKept(): void
+	{
+		// A template or an SEO extension sets og:image and og:title before SocialMagick runs. With
+		// "Overwrite OpenGraph properties" off (the provisioned default), SocialMagick must keep them, and
+		// must not even render an image nobody will see.
+		$this->enableOgFixture();
+		$this->clearGeneratedImages();
+
+		$page = $this->frontendPage($this->newBrowser(), $this->articleQuery('public'));
+		$tags = $this->metaTags($page);
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertSame([SiteProvisioner::OG_FIXTURE_TAGS['og:image']], $tags['og:image'] ?? null, $this->ogSummary($page));
+		$this->assertSame([SiteProvisioner::OG_FIXTURE_TAGS['og:title']], $tags['og:title'] ?? null, $this->ogSummary($page));
+
+		// Nor may it describe its own image next to someone else's.
+		foreach (['og:image:width', 'og:image:height', 'og:image:alt'] as $key)
+		{
+			$this->assertArrayNotHasKey($key, $tags, $this->ogSummary($page));
+		}
+
+		$this->assertSame([], $this->generatedImages(), 'SocialMagick rendered an image it did not use.');
+		$this->assertNoSocialMagickPhpErrors();
+	}
+
+	public function testOverwriteOpenGraphPropertiesReplacesAnotherExtensionsImage(): void
+	{
+		$this->setComponentParams(['og_force' => '1']);
+		$this->enableOgFixture();
+		$this->clearGeneratedImages();
+
+		$page = $this->frontendPage($this->newBrowser(), $this->articleQuery('public'));
+		$tags = $this->metaTags($page);
+
+		$this->assertSame(200, $page->code, $page->summary());
+		$this->assertCount(1, $tags['og:image'] ?? [], 'Expected exactly one og:image. ' . $this->ogSummary($page));
+		$this->assertSame(['E2E Public Article'], $tags['og:title'] ?? null, $this->ogSummary($page));
+
+		$image = $this->fetchImage($tags['og:image'][0]);
+
+		$this->assertSame(200, $image['code'], $this->ogSummary($page));
+		$this->assertStringStartsWith(self::GENERATED_DIR . '/', $image['path']);
+		$this->assertSame(['1200'], $tags['og:image:width'] ?? null);
+		$this->assertNoSocialMagickPhpErrors();
 	}
 
 	public function testAnUnconfiguredSiteAddsNothingToItsPages(): void

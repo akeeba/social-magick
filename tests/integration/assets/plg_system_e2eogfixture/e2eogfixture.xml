@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ @package   socialmagick
+  ~ @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+
+<!--
+  THIS IS A TEST FIXTURE for the end-to-end suite; it is never part of the SocialMagick package.
+  It stands in for a template or a third party SEO extension which sets its own OpenGraph tags.
+  -->
+<extension type="plugin" group="system" method="upgrade">
+    <name>plg_system_e2eogfixture</name>
+    <author>Nicholas K. Dionysopoulos</author>
+    <creationDate>2026-11-04</creationDate>
+    <copyright>Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
+    <license>GNU GPL v3 or later</license>
+    <version>1.0.0</version>
+    <description>SocialMagick E2E fixture: sets OpenGraph tags on every front-end HTML page, as an SEO extension would.</description>
+    <namespace path="src">Akeeba\SocialMagickE2E\Plugin\System\OgFixture</namespace>
+    <files>
+        <folder plugin="e2eogfixture">services</folder>
+        <folder>src</folder>
+    </files>
+</extension>

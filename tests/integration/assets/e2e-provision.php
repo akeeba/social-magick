@@ -42,6 +42,7 @@
  */
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Table\Category;
 use Joomla\CMS\Table\Content;
 use Joomla\CMS\Table\Usergroup;
@@ -599,6 +600,21 @@ foreach (['articles', 'categories', 'menus', 'contacts', 'contactcategories'] as
 {
 	setExtensionParams('plugin', $element, 'socialmagick', $contentPluginParams, true);
 }
+
+// The OpenGraph fixture plugin: stands in for a template or an SEO extension that sets its own OpenGraph tags.
+// SiteProvisioner copies it to tmp/; its manifest says method="upgrade", so re-provisioning reinstalls it in
+// place. It stays disabled until a test enables it (SiteProvisioner::setOgFixtureEnabled()).
+$ogFixtureInstaller = new Installer();
+$ogFixtureInstaller->setDatabase($db);
+
+if (!$ogFixtureInstaller->install(JPATH_ROOT . '/tmp/plg_system_e2eogfixture'))
+{
+	fwrite(STDERR, "Could not install the OpenGraph fixture plugin (plg_system_e2eogfixture).\n");
+
+	exit(1);
+}
+
+setExtensionParams('plugin', 'e2eogfixture', 'system', [], false);
 
 // The scheduler's own plugins are needed for the task test; the lazy scheduler would run tasks
 // behind the suite's back on page loads, so it stays off.

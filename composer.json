@@ -27,7 +27,8 @@
 	"config": {
 		"platform": {
 			"php": "8.1.999"
-		}
+		},
+		"process-timeout": 0
 	},
 	"autoload": {
 		"psr-4": {
@@ -41,6 +42,22 @@
 	},
 	"require-dev": {
 		"joomla/registry": "^3.0"
+	},
+	"scripts": {
+		"test": [
+			"@test:unit",
+			"@test:integration"
+		],
+		"test:unit": [
+			"@composer install --no-interaction --quiet",
+			"phpunit"
+		],
+		"test:integration": "tests/integration/docker/run.sh"
+	},
+	"scripts-descriptions": {
+		"test": "Run the unit suite, then the Dockerized end-to-end suite",
+		"test:unit": "Run the in-process unit suite (phpunit, no Docker)",
+		"test:integration": "Provision a throwaway Dockerized Joomla and run the end-to-end suite against it"
 	},
 	"extra": {
 		"akcompat": {

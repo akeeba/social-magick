@@ -62,4 +62,11 @@
 		</curlsftp>
 	</target>
 
+	<!-- Delegates to Composer so that "phing test" and "composer test" can never drift apart. -->
+	<target name="test" description="Run the unit and end-to-end test suites (delegates to composer test)">
+		<exec executable="composer" dir="${project.basedir}" checkreturn="true" passthru="true">
+			<arg value="test"/>
+		</exec>
+	</target>
+
 </project>

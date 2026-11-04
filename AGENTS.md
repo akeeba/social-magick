@@ -12,7 +12,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 The project uses **Phing** (PHP-based build tool). The build depends on shared buildfiles at `../buildfiles/phing/common.xml` (sibling directory).
 
-There is a PHPUnit test suite in `tests/`. PHPUnit must be installed globally via Composer (`composer global require phpunit/phpunit`) and the user-level Composer `bin` directory (`composer global config bin-dir --absolute`) must be in `$PATH`. Run tests with `phpunit` (or the `phpunit` binary in that directory) from the project root. There is no linter or CI pipeline configured.
+There is a PHPUnit unit suite in `tests/Library` and a Dockerized end-to-end suite in `tests/integration` (see its README). PHPUnit must be installed globally via Composer (`composer global require phpunit/phpunit`) and the user-level Composer `bin` directory (`composer global config bin-dir --absolute`) must be in `$PATH`. Run both suites with `composer test` or `phing test` (which delegates to it); `composer test:unit` and `composer test:integration` run one suite each. There is no linter or CI pipeline configured.
 
 ## Architecture
 

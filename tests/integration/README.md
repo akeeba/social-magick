@@ -38,9 +38,6 @@ tests/integration/docker/run.sh --down
 
 The site is at <http://localhost:8210> (`admin` / `test`) while the stack is up.
 
-> **Heads-up:** `phing git` runs `composer install --no-dev`, which removes the dev dependencies the
-> unit tests need. Run `composer install` before the next unit-test run.
-
 ## `run.sh` options
 
 | Option | Effect |

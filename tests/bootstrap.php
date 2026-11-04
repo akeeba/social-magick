@@ -13,9 +13,9 @@ define('_JEXEC', 1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 /**
- * The tests need the require-dev packages (joomla/registry). `phing git` runs `composer install --no-dev`
- * (the buildfiles default), which removes them — so the first unit run after any build, including the
- * one tests/integration/docker/run.sh does, would otherwise die in dozens of "class not found" errors.
+ * The tests need the require-dev packages (joomla/registry). Without them (e.g. after a `composer install
+ * --no-dev`) they would die in dozens of "class not found" errors, so stop with a clear message instead.
+ * `phing git` keeps them: build/build.properties overrides the buildfiles' `--no-dev` default.
  */
 if (!class_exists(\Joomla\Registry\Registry::class))
 {

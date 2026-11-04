@@ -35,7 +35,10 @@ use Joomla\Registry\Registry;
  */
 class TemplateTable extends AbstractTable
 {
-	use TableCreateModifyTrait;
+	use TableCreateModifyTrait {
+		// onBeforeStore() below takes precedence over the trait's; alias it so it still runs.
+		TableCreateModifyTrait::onBeforeStore as onBeforeStoreCreateModifyAware;
+	}
 	use TableAssertionTrait;
 	use TableColumnAliasTrait;
 
@@ -67,6 +70,8 @@ class TemplateTable extends AbstractTable
 	 */
 	protected function onBeforeStore(bool &$updateNulls): void
 	{
+		$this->onBeforeStoreCreateModifyAware($updateNulls);
+
 		$this->params = $this->params->toString('JSON');
 	}
 

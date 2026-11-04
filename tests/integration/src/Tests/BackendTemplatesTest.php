@@ -193,6 +193,54 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		$this->assertNoSocialMagickPhpErrors('Saving a template must not log PHP warnings.');
 	}
 
+	public function testSavingATemplateRecordsWhoModifiedItAndWhen(): void
+	{
+		$admin  = (int) $this->fixture('users', 'admin');
+		$fields = $this->templateForm($this->superUser());
+
+		$fields['jform[title]'] = 'E2E Modified Template';
+		$fields['task']         = 'template.save';
+
+		$this->superUser()->post('administrator/index.php?option=com_socialmagick&view=template', $this->encodeForm($fields));
+
+		$row = $this->db()->row("SELECT * FROM #__socialmagick_templates WHERE title = 'E2E Modified Template'");
+
+		$this->assertNotNull($row, 'The template was not saved.');
+
+		// TableCreateModifyTrait::onBeforeStore() fills these in; TemplateTable's own onBeforeStore() must
+		// not shadow it. A new record is "modified" when it is created, by its author.
+		$this->assertSame($row['created'], $row['modified'], 'A new template must record its creation time as its modification time.');
+		$this->assertSame($admin, (int) $row['modified_by'], 'A new template must record its author as its last modifier.');
+
+		// Edit it again, from a known-old modification stamp.
+		$id = (int) $row['id'];
+
+		$this->db()->query(
+			"UPDATE #__socialmagick_templates SET modified = '2001-01-01 00:00:00', modified_by = 0 WHERE id = :id",
+			['id' => $id]
+		);
+
+		$super                  = $this->superUser();
+		$super->followRedirects = true;
+		$page                   = $super->get('administrator/index.php', ['option' => 'com_socialmagick', 'task' => 'template.edit', 'id' => $id]);
+		$super->followRedirects = false;
+
+		$this->assertSame(200, $page->code, $page->summary());
+
+		$fields                 = $this->formFields($page, 'item-form');
+		$fields['jform[title]'] = 'E2E Modified Template, edited';
+		$fields['task']         = 'template.save';
+
+		$super->post('administrator/index.php?option=com_socialmagick&view=template&layout=edit&id=' . $id, $this->encodeForm($fields));
+
+		$row = $this->db()->row('SELECT * FROM #__socialmagick_templates WHERE id = :id', ['id' => $id]);
+
+		$this->assertSame('E2E Modified Template, edited', $row['title'], 'The edited template was not saved.');
+		$this->assertNotSame('2001-01-01 00:00:00', (string) $row['modified'], 'Editing a template must update its modification time.');
+		$this->assertSame($admin, (int) $row['modified_by'], 'Editing a template must record who modified it.');
+		$this->assertNoSocialMagickPhpErrors();
+	}
+
 	public function testEditingAnExistingTemplateLoadsItsParameters(): void
 	{
 		// TemplateModel::loadFormData() → LegacyObjectTrait::normalizePossibleCMSObject(), which takes a

@@ -76,14 +76,20 @@ class AutoImageTest extends AbstractE2ETestCase
 		$second = explode('#', $this->createArticle('E2E Auto Image Second')['image_intro'] ?? '')[0];
 
 		$this->assertNotSame('', $first);
-		$this->assertOrKnownIssue(
-			$first !== $second,
-			4,
-			sprintf(
-				'Every NEW article gets the same image file (%s), and each save overwrites it with the latest title: '
-				. 'the file is named md5($articleId . "#" . $secret) while $articleId is still 0, and MediaProviderHelper::saveImage() overwrites.',
-				$first
-			)
+		$this->assertNotSame('', $second);
+		$this->assertNotSame(
+			$first,
+			$second,
+			'Two NEW articles were given the same image file: the auto image must not be named after the article id, which is still 0 before the first save.'
+		);
+
+		// The second article's image must not have overwritten the first one's: each shows its own title.
+		$this->assertFileExists($this->sitePath($first));
+		$this->assertFileExists($this->sitePath($second));
+		$this->assertNotSame(
+			md5_file($this->sitePath($first)),
+			md5_file($this->sitePath($second)),
+			'The two articles\' auto images have identical contents.'
 		);
 	}
 

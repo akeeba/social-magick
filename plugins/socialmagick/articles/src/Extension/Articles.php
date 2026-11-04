@@ -350,8 +350,6 @@ final class Articles extends AbstractPlugin
 
 			unset($arguments['force']);
 
-			$arguments['articleId'] = $articleId;
-
 			$mediaUri = $imageGenerator->getAutoImage(...$arguments);
 
 			if (!$mediaUri)
@@ -445,9 +443,8 @@ final class Articles extends AbstractPlugin
 	/**
 	 * Deletes an article's auto-generated image files unless the article is publicly visible.
 	 *
-	 * The article's own `images` field tells us exactly which files exist to describe it — the
-	 * file name alone would not, because a brand-new article's image is generated before the
-	 * article has an id (known issue #4) and is therefore named after id 0, not the article.
+	 * The article's own `images` field tells us exactly which files exist to describe it; auto
+	 * images have random names, so it is the only record of which file belongs to which article.
 	 * Only files inside the configured auto-image subdirectory are touched: an image the user
 	 * chose themselves lives elsewhere and must survive.
 	 *

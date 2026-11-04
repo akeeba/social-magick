@@ -331,7 +331,8 @@ final class ImageGenerator implements DatabaseAwareInterface
 	/**
 	 * Auto-generates an article image file using the OpenGraph image generator and return its Joomla! media URI.
 	 *
-	 * @param   int                 $articleId
+	 * Every call writes a new, randomly named file (see getAutoImageFileName()).
+	 *
 	 * @param   string              $text        The text to render
 	 * @param   int                 $templateId
 	 * @param   ResolvedImage|null  $extraImage  The resolved extra image to render
@@ -341,12 +342,11 @@ final class ImageGenerator implements DatabaseAwareInterface
 	 * @throws Exception
 	 * @since   3.0.0
 	 */
-	public function getAutoImage(int $articleId, string $text, int|string $templateId, ?ResolvedImage $extraImage): ?string
+	public function getAutoImage(string $text, int|string $templateId, ?ResolvedImage $extraImage): ?string
 	{
 		$templateId = (int) $templateId;
 		// Get some Joomla settings, and the component's options
 		$app            = Factory::getApplication();
-		$secret         = $app->get('secret', '');
 		$defaultTempDir = @is_dir(JPATH_ROOT . '/tmp') && @is_writable(JPATH_ROOT . '/tmp')
 			? JPATH_ROOT . '/tmp'
 			: sys_get_temp_dir();
@@ -357,7 +357,7 @@ final class ImageGenerator implements DatabaseAwareInterface
 		$mpHelper  = new MediaProviderHelper($app, $cParams);
 		$extension = $cParams->get('imagetype', 'jpg') ?: 'jpg';
 		$extension = in_array($extension, ['jpg', 'png', 'webp']) ? $extension : 'webp';
-		$mediaUri  = $mpHelper->makeMediaURI($this->getAutoImageFileName($articleId, $secret, $extension));
+		$mediaUri  = $mpHelper->makeMediaURI($this->getAutoImageFileName($extension));
 
 		try
 		{
@@ -490,26 +490,25 @@ final class ImageGenerator implements DatabaseAwareInterface
 	}
 
 	/**
-	 * The file name of an article's auto-generated image.
+	 * A new file name for an article's auto-generated image.
 	 *
-	 * Shared between generation (getAutoImage) and cleanup (purging the images of items that
-	 * become hidden), so the two can never disagree about which file an article owns.
+	 * The name is random, not derived from the article id. A brand-new article's image is
+	 * generated in onContentBeforeSave, before the article has an id: an id-derived name made
+	 * every new article share — and overwrite — the same file. Renaming the file once the id
+	 * exists is no fix either, since onContentAfterSave listeners which run earlier (e.g. Smart
+	 * Search) would record the old path. Nothing needs a predictable name: the article's own
+	 * `images` field records which file it owns, and that is what the clean-up reads. A random
+	 * name also cannot be guessed from the article id (security.md L5).
 	 *
-	 * The name is an HMAC of the article id keyed with the site secret: deterministic (the same
-	 * article always owns the same file) but not an unkeyed digest an outsider can brute-force
-	 * against the known article id (security.md L5).
-	 *
-	 * @param   int     $articleId  The article ID.
-	 * @param   string  $secret     The site's secret.
 	 * @param   string  $extension  The image file extension, without the dot.
 	 *
 	 * @return  string
 	 *
 	 * @since   3.1.0
 	 */
-	public function getAutoImageFileName(int $articleId, string $secret, string $extension): string
+	private function getAutoImageFileName(string $extension): string
 	{
-		return hash_hmac('sha256', 'socialmagick.autoimage.' . $articleId, $secret) . '.' . $extension;
+		return bin2hex(random_bytes(16)) . '.' . $extension;
 	}
 
 	/**

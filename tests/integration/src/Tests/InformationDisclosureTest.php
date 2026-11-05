@@ -132,12 +132,11 @@ class InformationDisclosureTest extends AbstractE2ETestCase
 		// The home page is a Featured Articles list; an id that matches no article must not matter.
 		$page = $this->frontendPage($this->newBrowser(), ['option' => 'com_content', 'view' => 'featured', 'id' => 987654]);
 
-		$this->assertOrKnownIssue(
-			$page->code === 200,
-			3,
+		$this->assertSame(
+			200,
+			$page->code,
 			sprintf(
-				"Any guest can turn the Featured (or Archive) list into an HTTP %d by adding &id=<an id with no article>: "
-				. "Articles::getArticleParameters() dereferences the null article and passes null to getCategoryParameters(int).\n%s",
+				"A guest turned the Featured list into an HTTP %d by adding &id=<an id with no article>.\n%s",
 				$page->code,
 				implode("\n", $this->newSocialMagickPhpErrors())
 			)

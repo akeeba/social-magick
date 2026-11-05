@@ -184,9 +184,9 @@ class ExtraImageMatrixTest extends AbstractE2ETestCase
 		$leaked  = $this->averageRedForArticle($articleId);
 		$control = $this->averageRedForArticle($articleId, self::BOGUS_REL);
 
-		$this->assertOrKnownIssue(
-			$leaked - $control < 15,
-			2,
+		$this->assertLessThan(
+			15,
+			$leaked - $control,
 			sprintf(
 				'The %s source made the public og:image contain the pixels of %s, a file outside the web root '
 				. '(average red %d with the file, %d without).',

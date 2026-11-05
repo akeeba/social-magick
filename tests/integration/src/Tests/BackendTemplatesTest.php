@@ -333,11 +333,10 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		// The controller checks no permission; what refuses the copy today is Joomla core's
 		// AdminModel::batchCopy() checking core.edit against a NULL asset (i.e. the root asset), which
 		// differs between Joomla versions.
-		$this->assertOrKnownIssue(
-			$this->templateCount() === $before,
-			10,
-			'A user without core.create on com_socialmagick copied a template: templates.copy checks no component permission '
-			. 'and relies on AdminModel::batchCopy()\'s core.edit check against the root asset (lets this user through on Joomla 6.0).'
+		$this->assertSame(
+			$before,
+			$this->templateCount(),
+			'A user without core.create on com_socialmagick copied a template.'
 		);
 	}
 
@@ -412,10 +411,10 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 
 			$viewer->post(self::LIST_URL, $this->encodeForm(['task' => 'templates.purge', $token => '1']));
 
-			$this->assertOrKnownIssue(
-				$this->generatedImages() === [],
-				13,
-				'TemplatesController::purge() checks the GLOBAL core.admin (Super Users only), while imagestotalsize() checks core.admin on com_socialmagick.'
+			$this->assertSame(
+				[],
+				$this->generatedImages(),
+				'An administrator of com_socialmagick who is not a Super User could not purge the generated images.'
 			);
 		}
 		finally
@@ -507,11 +506,11 @@ class BackendTemplatesTest extends AbstractE2ETestCase
 		// Rendering a preview writes an arbitrary, caller-designed image into the PUBLIC generated
 		// images folder, and reads whatever file the caller names as the sample or base image. That is
 		// an edit-level capability, not something "may open the list" should grant.
-		$this->assertOrKnownIssue(
-			$this->generatedImages() === [],
-			5,
-			'A user with only core.manage can render previews (templates.regeneratePreview checks no permission), '
-			. 'writing caller-designed images into the public folder. ' . $response->summary()
+		$this->assertSame(
+			[],
+			$this->generatedImages(),
+			'A user with only core.manage rendered a preview, writing a caller-designed image into the public folder. '
+			. $response->summary()
 		);
 	}
 

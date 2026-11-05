@@ -116,11 +116,9 @@ class AutoImageTest extends AbstractE2ETestCase
 
 		$images = $this->createArticle('E2E Auto Image Smuggled', $smuggled, 'manager');
 
-		$this->assertOrKnownIssue(
-			empty($images['image_intro'] ?? ''),
-			6,
-			'A user the Articles plugin bars from OpenGraph settings forced an auto image by posting the hidden jform[socialmagick] fields: '
-			. 'Articles::onContentBeforeSave() reads them from the raw request instead of the validated form data.'
+		$this->assertEmpty(
+			$images['image_intro'] ?? '',
+			'A user the Articles plugin bars from OpenGraph settings forced an auto image by posting the hidden jform[socialmagick] fields.'
 		);
 	}
 

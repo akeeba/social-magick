@@ -102,13 +102,12 @@ class ServerFileReadTest extends AbstractE2ETestCase
 
 		$control = $this->averageRed($query);
 
-		$this->assertOrKnownIssue(
-			$leaked - $control < 15,
-			2,
+		$this->assertLessThan(
+			15,
+			$leaked - $control,
 			sprintf(
 				'The public og:image of an Author\'s article contains the pixels of %s, a file outside the web root '
-				. '(average red %d with the file, %d without). ParametersRetriever::getOpenGraphImageGeneratorArguments() '
-				. 'opens any path the item names.',
+				. '(average red %d with the file, %d without).',
 				self::PRIVATE_FILE, $leaked, $control
 			)
 		);

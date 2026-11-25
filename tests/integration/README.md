@@ -38,6 +38,18 @@ tests/integration/docker/run.sh --down
 
 The site is at <http://localhost:8210> (`admin` / `test`) while the stack is up.
 
+## Remote host
+
+The whole suite can run on another machine over SSH instead: `tests/integration/docker/run.sh --host=HOST`,
+`E2E_DOCKER_HOST` (environment or `docker/.env`), or `e2e.docker.host` in your `build.properties`.
+`--host=local` forces this machine. `composer test` and `phing test` reach `run.sh`, so they follow the same
+settings for the end-to-end suite. Every run on the host gets its own slot (staging tree, Compose project and
+ports), so any number can run at once, also from Git worktrees. The PHP error log and Joomla's logs of a
+failed run come back into `tests/integration/remote-results/`. The host ports in this document apply to local
+runs only; a kept remote stack prints its ports and the `ssh -L` command to reach it. The host needs PHPUnit
+on its `PATH`. Details and host requirements: "Remote E2E hosts" in the sibling `buildfiles` repository's
+README.
+
 ## `run.sh` options
 
 | Option | Effect |

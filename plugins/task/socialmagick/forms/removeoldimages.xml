@@ -14,6 +14,7 @@
                    label="PLG_TASK_SOCIALMAGICK_OLDIMAGES_PARAM_OLDERTHAN_LABEL"
                    description="PLG_TASK_SOCIALMAGICK_OLDIMAGES_PARAM_OLDERTHAN_DESC"
                    default="P1W"
+                   validate="options"
                    layout="joomla.form.field.list-fancy-select"
             >
                 <option value="PT1M">PLG_TASK_SOCIALMAGICK_OLDIMAGES_PARAM_OLDERTHAN_OPT_1MIN</option>

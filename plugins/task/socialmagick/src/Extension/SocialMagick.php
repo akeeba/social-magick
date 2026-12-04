@@ -51,9 +51,33 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface
 
 		return [
 			'onTaskOptionsList'    => 'advertiseRoutines',
-			'onExecuteTask'        => 'standardRoutineHandler',
+			'onExecuteTask'        => 'executeRoutine',
 			'onContentPrepareForm' => 'enhanceTaskItemForm',
 		];
+	}
+
+	/**
+	 * Runs the requested routine, converting PHP errors into exceptions.
+	 *
+	 * Joomla's Task::run() only catches \Exception. A \Error would leave the task locked and its failed
+	 * run unrecorded, which also stalls the lazy scheduler until the lock times out.
+	 *
+	 * @param   ExecuteTaskEvent  $event
+	 *
+	 * @return  void
+	 * @throws  \Exception
+	 * @since   3.1.0
+	 */
+	public function executeRoutine(ExecuteTaskEvent $event): void
+	{
+		try
+		{
+			$this->standardRoutineHandler($event);
+		}
+		catch (\Error $e)
+		{
+			throw new \RuntimeException(get_class($e) . ': ' . $e->getMessage(), (int) $e->getCode(), $e);
+		}
 	}
 
 	/**
@@ -70,7 +94,7 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface
 		// Get some basic information about the task at hand.
 		/** @var Task $task */
 		$params    = $event->getArgument('params') ?: (new \stdClass());
-		$olderThan = $params->olderthan ?? 'P1W';
+		$olderThan = $this->validateInterval($params->olderthan ?? 'P1W');
 
 		/** @var MVCFactoryInterface $factory */
 		$factory = $this->getApplication()->bootComponent('com_socialmagick')->getMvcFactory();
@@ -80,5 +104,37 @@ class SocialMagick extends CMSPlugin implements SubscriberInterface
 		$model->removeOldImages($olderThan);
 
 		return Status::OK;
+	}
+
+	/**
+	 * Makes sure the "older than" task parameter is a date interval specification.
+	 *
+	 * Task parameters are JSON-decoded from the database; nothing guarantees their type or format.
+	 *
+	 * @param   mixed  $olderThan  The raw task parameter.
+	 *
+	 * @return  string
+	 * @throws  \InvalidArgumentException  When it is not a string DateInterval accepts.
+	 * @since   3.1.0
+	 */
+	private function validateInterval(mixed $olderThan): string
+	{
+		$message = 'Invalid "olderthan" task parameter: expected a date interval such as P1W.';
+
+		if (!is_string($olderThan))
+		{
+			throw new \InvalidArgumentException($message);
+		}
+
+		try
+		{
+			new \DateInterval($olderThan);
+		}
+		catch (\Exception $e)
+		{
+			throw new \InvalidArgumentException($message, 0, $e);
+		}
+
+		return $olderThan;
 	}
 }

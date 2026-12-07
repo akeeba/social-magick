@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="JS Sources" pattern="file:component/media/js//*.js&amp;&amp;!file:component/media/js//*.min.js||file:plugins/system/socialmagick/media/js//*.js&amp;&amp;!file:plugins/system/socialmagick/media/js//*.min.js" />
+</component>

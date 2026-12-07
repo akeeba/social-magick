@@ -36,7 +36,7 @@
       <option name="outputFromStdout" value="false" />
       <option name="program" value="$ProjectFileDir$/../buildfiles/node_modules/.bin/terser" />
       <option name="runOnExternalChanges" value="true" />
-      <option name="scopeName" value="Not tests" />
+      <option name="scopeName" value="JS Sources" />
       <option name="trackOnlyRoot" value="false" />
       <option name="workingDir" value="$FileDir$" />
       <envs>

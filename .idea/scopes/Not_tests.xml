@@ -1,3 +1,0 @@
-<component name="DependencyValidationManager">
-  <scope name="Not tests" pattern="file:*/&amp;&amp;!file:tests//*" />
-</component>

@@ -27,7 +27,7 @@
 
 
 	<target name="git" description="Makes only packages, not the documentation"
-			depends="new-release,setup-properties,version-constraints,compile-js,component-packages">
+			depends="new-release,setup-properties,version-constraints,compile-js,compile-css,component-packages">
 	</target>
 
 	<target name="compile-js" description="Minify JavaScript files">
@@ -40,6 +40,19 @@
 		      dir="${dirs.root}/../buildfiles" checkreturn="true" passthru="true">
 			<arg value="build-js.mjs" />
 			<arg value="${dirs.plugins}/system/socialmagick/media/js" />
+		</exec>
+	</target>
+
+	<target name="compile-css" description="Compile SCSS to minified CSS">
+		<exec executable="sass" dir="${dirs.component}/media/css" checkreturn="true" passthru="true">
+			<arg value="${dirs.component}/media/css:${dirs.component}/media/css" />
+			<arg value="-s" />
+			<arg value="compressed" />
+		</exec>
+		<exec executable="sass" dir="${dirs.plugins}/system/socialmagick/media/css" checkreturn="true" passthru="true">
+			<arg value="${dirs.plugins}/system/socialmagick/media/css:${dirs.plugins}/system/socialmagick/media/css" />
+			<arg value="-s" />
+			<arg value="compressed" />
 		</exec>
 	</target>
 

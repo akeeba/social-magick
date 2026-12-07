@@ -26,6 +26,23 @@
     </fileset>
 
 
+	<target name="git" description="Makes only packages, not the documentation"
+			depends="new-release,setup-properties,version-constraints,compile-js,component-packages">
+	</target>
+
+	<target name="compile-js" description="Minify JavaScript files">
+		<exec executable="node"
+		      dir="${dirs.root}/../buildfiles" checkreturn="true" passthru="true">
+			<arg value="build-js.mjs" />
+			<arg value="${dirs.component}/media/js" />
+		</exec>
+		<exec executable="node"
+		      dir="${dirs.root}/../buildfiles" checkreturn="true" passthru="true">
+			<arg value="build-js.mjs" />
+			<arg value="${dirs.plugins}/system/socialmagick/media/js" />
+		</exec>
+	</target>
+
     <target name="documentation" description="The documentation"
 			depends="doc-epub"/>
 

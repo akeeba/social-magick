@@ -7,8 +7,8 @@
 
 <extension type="plugin" group="task" method="upgrade">
     <name>PLG_TASK_SOCIALMAGICK</name>
-    <version>3.0.4</version>
-    <creationDate>2026-08-26</creationDate>
+    <version>3.1.0</version>
+    <creationDate>2026-12-08</creationDate>
     <author>Akeeba Ltd</author>
     <authorEmail>no-reply@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>

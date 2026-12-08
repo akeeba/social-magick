@@ -4,3 +4,23 @@
     <strong>Removed legacy error handler</strong>.
     We removed our legacy custom error handler. If you are met with an Exception or PHP error when using our software, please go to your site's administrator, System, Global Configuration, and set Debug Mode to Yes and Error Reporting to Developer. Then, reproduce the error. You will get the same level of information as our now-removed error handler. It is enough to help us help you.
 </p>
+<p>
+    <strong>Security fix: local file inclusion through the layout URL parameter</strong>.
+    A crafted <code>layout</code> URL parameter could make SocialMagick include a PHP file from outside the templates folder. Sites which do not use SocialMagick's custom layouts are not affected, but we recommend updating promptly regardless.
+</p>
+<p>
+    <strong>SocialMagick now tells you when it is dormant</strong>.
+    Out of the box, SocialMagick generates no OpenGraph data until you save its Options once. This is deliberate: downstream consumers such as Facebook, iMessage, and Slack cache the first og:image they see, so switching every page on with the demo template would leave your site with images you never chose, cached out of reach. Until you save the Options, a notice in the component and a post-installation message remind you that SocialMagick is inactive, and only items, categories and menu items with their own SocialMagick settings get OpenGraph data.
+</p>
+<p>
+    <strong>Supported version ranges are now enforced</strong>.
+    SocialMagick 3.1 supports PHP 8.1 to 8.6 and Joomla! 5.4 to 6.2, and both the minimum and maximum versions are now enforced at install and update time. If you are running an unsupported version you will get a clear error message instead of undefined behaviour.
+</p>
+<p>
+    <strong>Fixed duplicate automatic images for new articles</strong>.
+    Every new article received the same automatically generated image, showing the latest article's title. This only affected automatically generated images for articles which had never been saved before; re-saving the affected articles regenerates their images correctly.
+</p>
+<p>
+    <strong>Fixed og:image overwriting against your settings</strong>.
+    An og:image set by your template or an SEO extension was replaced by SocialMagick even with the Overwrite OpenGraph properties option turned off. SocialMagick now respects that option, and the og:image of other extensions, unless you explicitly ask it to force its own tags.
+</p>

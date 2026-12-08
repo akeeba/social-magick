@@ -25,7 +25,7 @@
             "children": [
                 {
                     "slug": "update",
-                    "title": "Automatic updates",
+                    "title": "Automatic updates"
                 },
                 {
                     "slug": "downgrade",

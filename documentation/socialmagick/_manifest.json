@@ -26,12 +26,6 @@
                 {
                     "slug": "update",
                     "title": "Automatic updates",
-                    "children": [
-                        {
-                            "slug": "update-dlid",
-                            "title": "Entering your Download ID"
-                        }
-                    ]
                 },
                 {
                     "slug": "downgrade",

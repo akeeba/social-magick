@@ -3,7 +3,7 @@ release:
   version: '%%VERSION%%'
   date: '%%DATE%%'
   category: 74
-  access: 28
+  access: 1
   release_notes: '%%DEFAULT_RELEASE_NOTES%%'
   changelog: '%%DEFAULT_CHANGELOG%%'
   security: '%%SECURITY%%'

@@ -18,7 +18,6 @@
     <copyright>Copyright (c)2025-2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
     <license>GNU GPL v3 or later</license>
     <description>PKG_SOCIALMAGICK_XML_DESCRIPTION</description>
-    <dlid prefix="dlid=" suffix=""/>
     <blockChildUninstall>true</blockChildUninstall>
 
     <files>

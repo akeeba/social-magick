@@ -12,10 +12,6 @@ Ltd does not have any control of the update process.
 > not see the updates please file a bug report in the [official Joomla! forum](http://forum.joomla.org/). In the
 > meantime you can use the manual update methods discussed further below this page.
 
-> [!WARNING]
-> Akeeba SocialMagick needs you to set up the Download ID before you can install the updates. Please consult the
-> [Entering your Download ID](update-dlid.md) documentation section for more information.
-
 You can access the extensions update feature in different ways:
 
 * From the icon your Joomla! administrator control panel page. By default you will find the icon in the right-hand
@@ -106,82 +102,7 @@ not to be cached, using standard HTTP headers, but some hosts choose to ignore w
 Also worth noting is that your host should not interfering with HTTPS (encrypted) traffic, so all the more reason to be
 worried about their implementation in this case. Unfortunately, we have caught a few hosts doing that over the years.
 
-None of these issues can be addressed by you or us. You will need to contact your host about them. Before you assume any
-of these issues are in play and if you are using the Professional edition of our software please do [check that your
-Download ID is valid](#update-troubleshooting-dlid) first.
-
-### <a id="update-troubleshooting-dlid"></a>Check the validity of your Download ID
-
-> [!NOTE]
-> The information in this section only applies to the Professional edition. If you are using the Core edition you can
-> skip over it.
-
-If you are using the Professional version of our software we need to verify that you have an active subscription that
-gives you access to downloads of the software you are trying to update. We do that by means of a Download ID which has
-the format 0123456789abcdef0123456789abcdef (Main Download ID) or 12345:0123456789abcdef0123456789abcdef (Add-on
-Download ID). In and by itself the Download ID does not carry any information about your subscription status. It is an
-identifier linked to your account on our site.
-
-First, you need to check that you are using a valid Download ID. **Do not assume that your Download ID** is entered at
-all, or that it is valid. This kind of false assumption accounts for half of the update issues we are asked to help our
-clients with. Always check on our site. Log into our site and go to Add-on Download IDs from the top menu. Copy the
-Download ID and paste it to our extension's Options page in the Download ID box, under the Update tab.
-
-If you had to enter or change the Download ID but Joomla was already reporting an updated version you will need to wait
-for 1-2 days OR install the update manually. This has to do with how Joomla update information caching works — even if
-you tell it to clear the update cache.
-
-#### <a id="dlid-check-subscription"></a>Check your subscription status
-
-> [!NOTE]
-> The information in this section only applies to the Professional edition. If you are using the Core edition you can
-> skip over it.
-
-As noted above, the Download ID itself does not carry any information about whether you are allowed to download an
-update. This check is done on our server when it receives the Download ID along with Joomla's request to download an
-update. The check performed is simple: do you have an _active_ subscription which gives you access to the software you
-are trying to download?
-
-Do not assume that your subscription is active. It is possible that you missed an email warning you about the
-subscription expiring and a manual action to renew it being required on your part. Do note that we send two emails
-before your subscription reaches it validity limit and you lose access to downloads, 30 and 15 days in advance.
-
-Always log into our site and go to the My Subscriptions page to check your subscription status. If your subscription has
-expired you can renew it. Once the payment is complete and accepted by our reseller you will be able to download the
-updates within the next 20' or less (typically: within seconds).
-
-#### <a id="dlid-multiple-pro-versions"></a>Multiple Professional edition Akeeba extensions with different Download IDs
-
-It's possible that you have more than one of our Professional extensions but you want to use different Download IDs for
-each one of them. For example, if each extension was bought by a different company working on your site or if you are
-trying to migrate to a new user account on our site.
-
-That is to say, one extension might use a Download ID that is valid and corresponds to an active subscription for that
-software, another extension might have an invalid Download ID or use a Download ID which refers to a user account on our
-site which does NOT have a valid subscription for that software.
-
-Do remember to check the Download IDs for each and every of our extensions. Do remember to check that you have active
-subscriptions for all the products you are trying to update.
-
-#### <a id="dlid-change-after-update"></a>Entering or changing your Download ID after an update is available
-
-On March 9th, 2021 we publicly and officially notified Joomla about known issues with their extensions updater when the
-Download Key is changed after an updated version has been detected. We had previously notified Joomla of these issues
-repeatedly, but privately, over the course of eight years. These issues are still not addressed.
-
-If you enter or change your Download ID after Joomla has already determined an update is available the new Download ID
-will NOT take effect on many sites. This has to do with the way Joomla is caching not only the update availability
-information but also the raw information about Update Sites and Download Keys it uses to determine if updates are
-available and how to download them.
-
-If you find yourself in this case we strongly recommend installing the update manually (download the new version and
-install it using Upload and Install over the old one) OR wait 1-2 days before retrying. Kindly note that retrying after
-1-2 days MAY STILL NOT WORK.
-
-We understand that this is especially disruptive if you are managing dozens or hundreds of sites. This is why we have
-been trying to convince Joomla to fix these issues since 2014. We have even gone as far as to point out exactly why
-these issues occur and how to fix them. That's the full extent of what we can do. It is ultimately Joomla's
-responsibility to take your needs seriously enough and include the _three lines of code to fix these issues_.
+None of these issues can be addressed by you or us. You will need to contact your host about them.
 
 ### <a id="update-stuck-showing"></a>Updates are showing after installing the latest version
 
@@ -223,14 +144,12 @@ automatically detect the new version of our software.
 
 If our software does not appear on that list you will need to click on Rebuild. Watch out, though! Joomla has a bug.
 Using Rebuild **removes** all Download IDs and Download Keys from all installed extensions on your site and will cause
-extension installation to fail. You will also need to follow the instructions under [Check the validity of your Download
-ID](#update-troubleshooting-dlid) for your updates to work.
+extension installation to fail. 
 
 ### <a id="update-misc"></a>Miscellaneous troubleshooting and information
 
 #### <a id="update-fail-download"></a>The update fails to download
 
-If you are trying to update a Professional edition please [check your Download ID](#update-troubleshooting-dlid).
 Typically you will get an error message telling you that an error 403 or 500 was received when trying to download the
 update package. Whether you see that message or a generic download failure message depends on the version of Joomla you
 have installed on your site.

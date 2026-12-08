@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AgentCommitMessageProject"><![CDATA[{
+  "mode": "CUSTOM",
+  "instruction": "The commit message must consist of two parts.\n\nThe first part is a very short summary, up to 12 words.\n\nThe second part is a brief description of what was added or changed.\n\nAvoid overly verbose descriptions or unnecessary details."
+}]]></component>
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
   </component>

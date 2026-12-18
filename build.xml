@@ -44,12 +44,12 @@
 	</target>
 
 	<target name="compile-css" description="Compile SCSS to minified CSS">
-		<exec executable="sass" dir="${dirs.component}/media/css" checkreturn="true" passthru="true">
+		<exec executable="${bin.sass}" dir="${dirs.component}/media/css" checkreturn="true" passthru="true">
 			<arg value="${dirs.component}/media/css:${dirs.component}/media/css" />
 			<arg value="-s" />
 			<arg value="compressed" />
 		</exec>
-		<exec executable="sass" dir="${dirs.plugins}/system/socialmagick/media/css" checkreturn="true" passthru="true">
+		<exec executable="${bin.sass}" dir="${dirs.plugins}/system/socialmagick/media/css" checkreturn="true" passthru="true">
 			<arg value="${dirs.plugins}/system/socialmagick/media/css:${dirs.plugins}/system/socialmagick/media/css" />
 			<arg value="-s" />
 			<arg value="compressed" />
